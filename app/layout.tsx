@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Providers } from "@/app/providers";
 import "pretendard/dist/web/variable/pretendardvariable.css";
 import "@/app/globals.css";
@@ -6,6 +6,10 @@ import "@/app/globals.css";
 export const metadata: Metadata = {
   title: "WonKiOc",
   description: "Company research workflow scaffold"
+};
+
+export const viewport: Viewport = {
+  themeColor: "#111111"
 };
 
 export default function RootLayout({

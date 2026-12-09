@@ -97,7 +97,7 @@ export function AppSidebar({ email, logoutSlot }: AppSidebarProps) {
           })}
           style={{ display: isCollapsed ? "none" : "inline-flex" }}
         >
-          M
+          W
         </div>
         <span
           className={css({
