@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   Building2,
   Calendar,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
@@ -21,7 +22,8 @@ const navItems = [
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard },
   { href: "/dashboard/experiences", label: "경험 관리", icon: UserCircle },
   { href: "/dashboard/analyses", label: "기업분석", icon: Building2 },
-  { href: "/dashboard/calendar", label: "캘린더", icon: Calendar }
+  { href: "/dashboard/calendar", label: "캘린더", icon: Calendar },
+  { href: "/dashboard/planner", label: "플래너", icon: CalendarCheck }
 ];
 
 type AppSidebarProps = {
