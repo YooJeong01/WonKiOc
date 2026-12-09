@@ -44,3 +44,6 @@ node_modules
 # (fixed from previous .env.example double-negation bug)
 .env*
 !.env.example
+
+# desktop (electron-builder)
+dist-desktop/
