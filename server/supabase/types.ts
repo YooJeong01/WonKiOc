@@ -170,6 +170,63 @@ export interface Database {
           }
         ];
       };
+      planner_items: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          kind: "todo" | "event";
+          category: "coding" | "big" | "apply" | "interview" | "cs" | null;
+          day_type: "work" | "appointment" | null;
+          start_date: string | null;
+          end_date: string | null;
+          due_month: string | null;
+          planned_minutes: number | null;
+          done: boolean;
+          done_at: string | null;
+          note: string | null;
+          source: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title: string;
+          kind?: "todo" | "event";
+          category?: "coding" | "big" | "apply" | "interview" | "cs" | null;
+          day_type?: "work" | "appointment" | null;
+          start_date?: string | null;
+          end_date?: string | null;
+          due_month?: string | null;
+          planned_minutes?: number | null;
+          done?: boolean;
+          done_at?: string | null;
+          note?: string | null;
+          source?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          kind?: "todo" | "event";
+          category?: "coding" | "big" | "apply" | "interview" | "cs" | null;
+          day_type?: "work" | "appointment" | null;
+          start_date?: string | null;
+          end_date?: string | null;
+          due_month?: string | null;
+          planned_minutes?: number | null;
+          done?: boolean;
+          done_at?: string | null;
+          note?: string | null;
+          source?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       dart_corp_codes: {
         Row: {
           corp_code: string;
