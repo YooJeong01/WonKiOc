@@ -6,4 +6,4 @@
  */
 
 export const SCRAPER_USER_AGENT =
-  'Mozilla/5.0 (compatible; personal-job-research-bot/0.1; +https://github.com/user/myclaude)';
+  'Mozilla/5.0 (compatible; personal-job-research-bot/0.1; +https://github.com/YooJeong01/WonKiOc)';

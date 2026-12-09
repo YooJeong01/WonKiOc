@@ -16,7 +16,7 @@ export async function HeroView() {
             Company research workspace
           </p>
           <h1 className="mt-4 text-4xl font-semibold tracking-normal text-foreground sm:text-5xl">
-            myClaude
+            WonKiOc
           </h1>
           <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">
             채용 공고와 기업 분석 데이터를 한 흐름에서 정리하기 위한 Next.js
