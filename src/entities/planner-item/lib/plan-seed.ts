@@ -1,7 +1,7 @@
 import type { NewPlannerItem } from "../model";
 
 /**
- * 프로젝트 문서 `취준_큰틀`, `취준_주간계획`(2026-12-09 기준)에 적힌 일정·할 일만 옮긴 목록.
+ * 프로젝트 문서 `취준_큰틀`, `취준_주간계획`(2026-12-09 갱신본 기준)에 적힌 일정·할 일만 옮긴 목록.
  * 문서에 없는 날짜·할 일은 넣지 않는다. 문서에 날짜가 없으면 월 단위(dueMonth) 또는 날짜 미정으로 둔다.
  * `source` 는 가져오기를 반복해도 중복되지 않게 하는 고유 키다.
  */
@@ -20,7 +20,7 @@ export const PLAN_SEED: NewPlannerItem[] = [
   // ── 날짜가 있는 할 일 ──
   { source: "plan:check-1213", title: "점검: 수면·피로와 완료율을 보고 분량 조정", startDate: "2026-12-13", note: WEEKLY },
   { source: "plan:check-1220", title: "점검: 수면·피로와 완료율을 보고 분량 조정", startDate: "2026-12-20", note: WEEKLY },
-  { source: "plan:readme-1220", title: "WonKiOc(구 myClaude) README·오타 정리로 최소 마무리 (새 기능 중단)", category: "big", startDate: "2026-12-20", note: WEEKLY },
+  { source: "plan:readme-1220", title: "WonKiOc 작업 결과를 확인하면서 README·오타 정리", category: "big", startDate: "2026-12-20", note: WEEKLY },
   { source: "plan:toss-deadline-1221", title: "점수가 필요한 공고는 12/21까지 제출 (토익스피킹 기존 성적 12/22 만료)", category: "apply", startDate: "2026-12-21", note: `${WEEKLY} · ${OUTLINE}` },
   { source: "plan:rag-review-1226-1229", title: "RAG: 도구 호출 1개 + 스트리밍 응답 + 근거 카드 화면 얹는 방향 검토", category: "big", startDate: "2026-12-26", endDate: "2026-12-29", note: OUTLINE },
   { source: "plan:toss-mock-1230", title: "토익스피킹 모의 진단 (준비 기간 결정)", startDate: "2026-12-30", note: WEEKLY },
@@ -44,5 +44,7 @@ export const PLAN_SEED: NewPlannerItem[] = [
 
   // ── 날짜 미정 (문서에 날짜가 없는 할 일) ──
   { source: "plan:rag-count", title: "RAG: 전체 사례 총 건수 확인 (키워드 13개 수집, 중복 제거). 300건 미만이면 MSDS를 더하거나 합치는 쪽으로 재검토", category: "big", note: OUTLINE },
-  { source: "plan:checklist-project-col", title: "체크표의 프로젝트 칸 수정 (주제 확정 반영)", note: OUTLINE }
+  { source: "plan:checklist-project-col", title: "체크표의 프로젝트 칸 수정 (주제 확정 반영)", note: OUTLINE },
+  { source: "plan:wonkioc-merge", title: "WonKiOc 작업 결과 확인 후 main 병합 여부 결정", note: OUTLINE },
+  { source: "plan:resume-myclaude", title: "이력서·포트폴리오 PDF의 myClaude 표기 수정 시점 정하기", note: OUTLINE }
 ];

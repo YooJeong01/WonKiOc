@@ -69,17 +69,21 @@
     "files": [
       "electron/**",
       "public/offline.html",
-      "package.json"
+      "package.json",
+      "!**/node_modules/**"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "public/icons/icon-512.png"
     },
     "mac": {
       "target": "dmg",
+      "icon": "public/icons/icon-512.png",
       "category": "public.app-category.productivity"
     },
     "linux": {
       "target": "AppImage",
+      "icon": "public/icons/icon-512.png",
       "category": "Office"
     }
   }

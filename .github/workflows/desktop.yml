@@ -1,0 +1,28 @@
+name: Desktop build (Windows)
+
+# 수동 실행 전용: Actions 탭 > "Desktop build (Windows)" > Run workflow.
+# 끝나면 실행 결과 화면 아래 Artifacts 에서 설치 파일(.exe)을 내려받는다.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: 설치 파일 빌드 (코드 서명 없음)
+        run: pnpm exec electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WonKiOc-windows-installer
+          path: dist-desktop/*.exe
+          if-no-files-found: error
