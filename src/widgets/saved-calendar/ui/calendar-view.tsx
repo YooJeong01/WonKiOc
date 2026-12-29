@@ -123,7 +123,6 @@ function DotEvent({ event }: { event: SavedCalendarEvent; title?: string }) {
 
 function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
   const posting = event.resource.posting;
-  const excerpt = posting.rawText?.slice(0, 300) ?? "저장된 본문이 없습니다.";
 
   return (
     <Card className={css({ p: 5 })}>
@@ -159,16 +158,6 @@ function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
           </Button>
         ) : null}
       </div>
-      <p
-        className={css({
-          color: "textMuted",
-          mt: 4,
-          textStyle: "sm",
-          whiteSpace: "pre-wrap"
-        })}
-      >
-        {excerpt}
-      </p>
     </Card>
   );
 }
