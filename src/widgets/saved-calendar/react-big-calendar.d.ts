@@ -23,10 +23,15 @@ declare module "react-big-calendar" {
     };
     culture?: string;
     defaultView?: string;
+    doShowMoreDrillDown?: boolean;
     endAccessor: keyof TEvent | string;
     events: TEvent[];
     localizer: unknown;
+    messages?: { showMore?: (total: number) => string };
     onSelectEvent?: (event: TEvent) => void;
+    onSelectSlot?: (slot: { start: Date }) => void;
+    onShowMore?: (events: TEvent[], date: Date) => void;
+    selectable?: boolean;
     startAccessor: keyof TEvent | string;
     views?: string[];
   };

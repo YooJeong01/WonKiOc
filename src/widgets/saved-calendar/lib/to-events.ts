@@ -28,6 +28,18 @@ export function toSavedCalendarEvents(
   });
 }
 
+/** 해당 날짜에 걸쳐 있는 일정 전부. 마감이 가까운 순. */
+export function getEventsOnDate(
+  events: SavedCalendarEvent[],
+  date: Date
+): SavedCalendarEvent[] {
+  const day = startOfDay(date).getTime();
+
+  return events
+    .filter((event) => event.start.getTime() <= day && day <= event.end.getTime())
+    .sort((a, b) => a.end.getTime() - b.end.getTime());
+}
+
 function parseDate(value: string | null): Date {
   if (!value) {
     return startOfDay(new Date());
