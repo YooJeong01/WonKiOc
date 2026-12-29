@@ -10,3 +10,4 @@ export {
 export { insertJobPosting, listJobPostings } from "./api";
 export type { ListJobPostingsOptions, ListJobPostingsResult } from "./api";
 export { getDdayBadge, type DdayBadge } from "./d-day";
+export { formatDeadline } from "./format-deadline";

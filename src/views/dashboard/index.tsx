@@ -5,6 +5,7 @@ import { listExperiences } from "@/entities/experience";
 import {
   EMPLOYMENT_TYPES,
   CAREER_LEVELS,
+  formatDeadline,
   getDdayBadge,
   listJobPostings,
   type CareerLevel,
@@ -269,7 +270,9 @@ function JobPostingListItem({
         })}
       >
         <span>등록 {formatDate(posting.createdAt)}</span>
-        <span>마감 {posting.deadline ? formatDate(posting.deadline) : "미정"}</span>
+        <Tag size="sm" variant={posting.deadline ? "yellow" : "gray"}>
+          {formatDeadline(posting.deadline)}
+        </Tag>
         {posting.url ? (
           <a
             className={css({
