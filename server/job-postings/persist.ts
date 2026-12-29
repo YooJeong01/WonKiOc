@@ -50,8 +50,13 @@ export async function insertCollectedJobPostings(
           return endOfDayKstToIso(value);
         }
 
+        // 시간대 표기가 없는 시각은 한국 시각이다. 그대로 넘기면 UTC 서버에서 9시간 늦게 저장된다.
+        const hasOffset = /(Z|[+-]\d{2}:?\d{2})$/i.test(value);
+
         try {
-          return new Date(value).toISOString();
+          return new Date(
+            hasOffset ? value : `${value.replace(" ", "T")}+09:00`
+          ).toISOString();
         } catch {
           console.warn(`  ⚠ 마감일 파싱 실패: "${dateStr}"`);
           return null;
