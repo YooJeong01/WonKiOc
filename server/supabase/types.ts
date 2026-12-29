@@ -147,18 +147,21 @@ export interface Database {
           user_id: string;
           job_posting_id: string;
           created_at: string;
+          memo: string | null;
         };
         Insert: {
           id?: string;
           user_id: string;
           job_posting_id: string;
           created_at?: string;
+          memo?: string | null;
         };
         Update: {
           id?: string;
           user_id?: string;
           job_posting_id?: string;
           created_at?: string;
+          memo?: string | null;
         };
         Relationships: [
           {

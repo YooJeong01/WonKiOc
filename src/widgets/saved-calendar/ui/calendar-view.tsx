@@ -8,6 +8,7 @@ import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar";
 
 import { formatDeadline } from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
+import { SavedMemoForm } from "@/features/edit-saved-memo";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Tag } from "@/shared/ui/tag";
@@ -158,6 +159,11 @@ function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
           </Button>
         ) : null}
       </div>
+      <SavedMemoForm
+        initialMemo={event.resource.memo}
+        label={`${posting.companyNameRaw ?? posting.role} 메모`}
+        savedPostingId={event.resource.id}
+      />
     </Card>
   );
 }
