@@ -31,24 +31,24 @@ export default defineConfig({
           gray925: { value: "#202020" },
           blue600: { value: "#0B6FC4" },
           blue400: { value: "#4EA1F5" },
-          tagGrayBg: { value: "#F1F1EF" },
-          tagGrayText: { value: "#5F5E5B" },
+          tagGrayBgLight: { value: "#F1F1EF" },
+          tagGrayTextLight: { value: "#5F5E5B" },
           tagGrayBgDark: { value: "#2F2F2F" },
           tagGrayTextDark: { value: "#D3D3D1" },
-          tagBlueBg: { value: "#E8F2FF" },
-          tagBlueText: { value: "#0B5CAD" },
+          tagBlueBgLight: { value: "#E8F2FF" },
+          tagBlueTextLight: { value: "#0B5CAD" },
           tagBlueBgDark: { value: "#17324A" },
           tagBlueTextDark: { value: "#9ECBFF" },
-          tagGreenBg: { value: "#E7F5EE" },
-          tagGreenText: { value: "#256E4A" },
+          tagGreenBgLight: { value: "#E7F5EE" },
+          tagGreenTextLight: { value: "#256E4A" },
           tagGreenBgDark: { value: "#183B2B" },
           tagGreenTextDark: { value: "#9FDBB9" },
-          tagYellowBg: { value: "#FFF4D6" },
-          tagYellowText: { value: "#7A5A00" },
+          tagYellowBgLight: { value: "#FFF4D6" },
+          tagYellowTextLight: { value: "#7A5A00" },
           tagYellowBgDark: { value: "#4A3714" },
           tagYellowTextDark: { value: "#F1D37A" },
-          tagRedBg: { value: "#FFECE8" },
-          tagRedText: { value: "#A33A2B" },
+          tagRedBgLight: { value: "#FFECE8" },
+          tagRedTextLight: { value: "#A33A2B" },
           tagRedBgDark: { value: "#4A241F" },
           tagRedTextDark: { value: "#F4A69B" }
         },
@@ -107,24 +107,24 @@ export default defineConfig({
           activeText: { value: { base: "{colors.black}", _dark: "{colors.white}" } },
           link: { value: { base: "{colors.blue600}", _dark: "{colors.blue400}" } },
           tagGray: {
-            bg: { value: { base: "{colors.tagGrayBg}", _dark: "{colors.tagGrayBgDark}" } },
-            text: { value: { base: "{colors.tagGrayText}", _dark: "{colors.tagGrayTextDark}" } }
+            bg: { value: { base: "{colors.tagGrayBgLight}", _dark: "{colors.tagGrayBgDark}" } },
+            text: { value: { base: "{colors.tagGrayTextLight}", _dark: "{colors.tagGrayTextDark}" } }
           },
           tagBlue: {
-            bg: { value: { base: "{colors.tagBlueBg}", _dark: "{colors.tagBlueBgDark}" } },
-            text: { value: { base: "{colors.tagBlueText}", _dark: "{colors.tagBlueTextDark}" } }
+            bg: { value: { base: "{colors.tagBlueBgLight}", _dark: "{colors.tagBlueBgDark}" } },
+            text: { value: { base: "{colors.tagBlueTextLight}", _dark: "{colors.tagBlueTextDark}" } }
           },
           tagGreen: {
-            bg: { value: { base: "{colors.tagGreenBg}", _dark: "{colors.tagGreenBgDark}" } },
-            text: { value: { base: "{colors.tagGreenText}", _dark: "{colors.tagGreenTextDark}" } }
+            bg: { value: { base: "{colors.tagGreenBgLight}", _dark: "{colors.tagGreenBgDark}" } },
+            text: { value: { base: "{colors.tagGreenTextLight}", _dark: "{colors.tagGreenTextDark}" } }
           },
           tagYellow: {
-            bg: { value: { base: "{colors.tagYellowBg}", _dark: "{colors.tagYellowBgDark}" } },
-            text: { value: { base: "{colors.tagYellowText}", _dark: "{colors.tagYellowTextDark}" } }
+            bg: { value: { base: "{colors.tagYellowBgLight}", _dark: "{colors.tagYellowBgDark}" } },
+            text: { value: { base: "{colors.tagYellowTextLight}", _dark: "{colors.tagYellowTextDark}" } }
           },
           tagRed: {
-            bg: { value: { base: "{colors.tagRedBg}", _dark: "{colors.tagRedBgDark}" } },
-            text: { value: { base: "{colors.tagRedText}", _dark: "{colors.tagRedTextDark}" } }
+            bg: { value: { base: "{colors.tagRedBgLight}", _dark: "{colors.tagRedBgDark}" } },
+            text: { value: { base: "{colors.tagRedTextLight}", _dark: "{colors.tagRedTextDark}" } }
           }
         }
       },
