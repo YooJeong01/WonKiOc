@@ -1,11 +1,9 @@
 "use client";
 
-import "react-big-calendar/lib/css/react-big-calendar.css";
-
 import { ko } from "date-fns/locale/ko";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { ExternalLink } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar";
 
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
@@ -14,6 +12,7 @@ import { Card } from "@/shared/ui/card";
 import { css } from "../../../../styled-system/css";
 
 import {
+  getEventsOnDate,
   toSavedCalendarEvents,
   type SavedCalendarEvent
 } from "../lib/to-events";
@@ -27,34 +26,79 @@ const localizer = dateFnsLocalizer({
   locales
 });
 
+const messages = { showMore: (total: number) => `+${total}개` };
+
+type Selection = { title: string | null; events: SavedCalendarEvent[] };
+
 type CalendarViewProps = {
   savedPostings: SavedPostingWithDetail[];
 };
 
 export function CalendarView({ savedPostings }: CalendarViewProps) {
-  const [selected, setSelected] = useState<SavedCalendarEvent | null>(null);
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const events = useMemo(
     () => toSavedCalendarEvents(savedPostings),
     [savedPostings]
   );
 
+  useEffect(() => {
+    if (selected) {
+      panelRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [selected]);
+
+  const selectDate = (date: Date) => {
+    const dayEvents = getEventsOnDate(events, date);
+    setSelected({
+      title: `${format(date, "M월 d일 (EEE)", { locale: ko })} · ${dayEvents.length}건`,
+      events: dayEvents
+    });
+  };
+
   return (
-    <div className={css({ display: "grid", gap: 6 })}>
+    <div
+      className={css({
+        display: "grid",
+        gap: 6,
+        gridTemplateColumns: "minmax(0, 1fr)"
+      })}
+    >
       <Card className={css({ h: "680px", p: 3 })}>
         <Calendar
           culture="ko"
           defaultView={Views.MONTH}
+          doShowMoreDrillDown={false}
           endAccessor="end"
           events={events}
           localizer={localizer}
+          messages={messages}
           components={{ event: DotEvent }}
-          onSelectEvent={(event: SavedCalendarEvent) => setSelected(event)}
+          onSelectEvent={(event: SavedCalendarEvent) =>
+            setSelected({ title: null, events: [event] })
+          }
+          onSelectSlot={({ start }) => selectDate(start)}
+          onShowMore={(_events, date) => selectDate(date)}
+          selectable
           startAccessor="start"
           views={[Views.MONTH]}
         />
       </Card>
 
-      {selected ? <SelectedPostingPanel event={selected} /> : null}
+      {selected ? (
+        <div
+          aria-live="polite"
+          className={css({ display: "grid", gap: 3 })}
+          ref={panelRef}
+        >
+          {selected.title ? (
+            <h2 className={css({ textStyle: "lg" })}>{selected.title}</h2>
+          ) : null}
+          {selected.events.map((event) => (
+            <SelectedPostingPanel event={event} key={event.resource.id} />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -80,7 +124,7 @@ function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
   const excerpt = posting.rawText?.slice(0, 300) ?? "저장된 본문이 없습니다.";
 
   return (
-    <Card as="aside" className={css({ p: 5 })}>
+    <Card className={css({ p: 5 })}>
       <div
         className={css({
           alignItems: { md: "flex-start" },
@@ -94,9 +138,15 @@ function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
           <p className={css({ color: "textMuted", textStyle: "sm" })}>
             {posting.companyNameRaw ?? "회사명 미입력"}
           </p>
-          <h2 className={css({ mt: 1, textStyle: "lg" })}>
+          <h3 className={css({ mt: 1, textStyle: "lg" })}>
             {posting.role}
-          </h2>
+          </h3>
+          <p className={css({ color: "textMuted", mt: 1, textStyle: "sm" })}>
+            마감{" "}
+            {posting.deadline
+              ? format(event.end, "M월 d일 (EEE)", { locale: ko })
+              : "미정"}
+          </p>
         </div>
         {posting.url ? (
           <Button asChild variant="secondary">
