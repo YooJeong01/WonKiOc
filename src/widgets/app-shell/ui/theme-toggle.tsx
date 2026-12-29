@@ -55,7 +55,7 @@ export function ThemeToggle({ collapsed }: ThemeToggleProps) {
         borderColor: "border",
         borderRadius: "button",
         borderWidth: "1px",
-        display: "inline-flex",
+        display: "flex",
         gap: 1,
         p: 1
       })}
@@ -69,6 +69,7 @@ export function ThemeToggle({ collapsed }: ThemeToggleProps) {
           <Button
             aria-label={option.label}
             aria-pressed={active}
+            className={css({ flex: 1 })}
             key={option.value}
             onClick={() => setPreference(option.value)}
             size="icon"

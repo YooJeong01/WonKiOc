@@ -18,10 +18,10 @@ import { css } from "../../../../styled-system/css";
 import { ThemeToggle } from "./theme-toggle";
 
 const navItems = [
+  { href: "/dashboard/calendar", label: "캘린더", icon: Calendar },
   { href: "/dashboard", label: "대시보드", icon: LayoutDashboard },
   { href: "/dashboard/experiences", label: "경험 관리", icon: UserCircle },
-  { href: "/dashboard/analyses", label: "기업분석", icon: Building2 },
-  { href: "/dashboard/calendar", label: "캘린더", icon: Calendar }
+  { href: "/dashboard/analyses", label: "기업분석", icon: Building2 }
 ];
 
 type AppSidebarProps = {
@@ -56,9 +56,12 @@ export function AppSidebar({ email, logoutSlot }: AppSidebarProps) {
         display: "flex",
         flexDirection: "column",
         flexShrink: 0,
-        minH: "100dvh",
-        overflow: "hidden",
+        h: "100dvh",
+        overflowX: "hidden",
+        overflowY: "auto",
         p: 3,
+        position: "sticky",
+        top: 0,
         transitionDuration: "fast",
         transitionProperty: "width",
         transitionTimingFunction: "standard"
@@ -175,50 +178,61 @@ export function AppSidebar({ email, logoutSlot }: AppSidebarProps) {
 
       <div
         className={css({
-          alignItems: "center",
           borderColor: "border",
           borderTopWidth: "1px",
           display: "flex",
+          flexDirection: "column",
           gap: 2,
           mt: "auto",
           pt: 3
         })}
-        style={{ justifyContent: isCollapsed ? "center" : "flex-start" }}
       >
         <div
-          aria-hidden="true"
-          className={css({
-            bg: "surface",
-            borderRadius: "pill",
-            flexShrink: 0,
-            h: 9,
-            w: 9
-          })}
-          style={{ display: isCollapsed ? "none" : "block" }}
-        />
-        <span
-          className={css({
-            color: "textMuted",
-            minW: 0,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            textStyle: "sm",
-            whiteSpace: "nowrap"
-          })}
-          style={{ display: isCollapsed ? "none" : "block" }}
+          className={css({ alignItems: "center", display: "flex", gap: 2 })}
+          style={{ justifyContent: isCollapsed ? "center" : "flex-start" }}
         >
-          {email}
-        </span>
-        <ThemeToggle collapsed={isCollapsed} />
+          <div
+            aria-hidden="true"
+            className={css({
+              bg: "surface",
+              borderRadius: "pill",
+              flexShrink: 0,
+              h: 9,
+              w: 9
+            })}
+            style={{ display: isCollapsed ? "none" : "block" }}
+          />
+          <span
+            className={css({
+              color: "textMuted",
+              flex: 1,
+              minW: 0,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              textStyle: "sm",
+              whiteSpace: "nowrap"
+            })}
+            style={{ display: isCollapsed ? "none" : "block" }}
+            title={email}
+          >
+            {email}
+          </span>
+          <div
+            className={css({
+              display: "grid",
+              flexShrink: 0,
+              placeItems: "center",
+              "& svg": { h: 4, w: 4 }
+            })}
+          >
+            {logoutSlot}
+          </div>
+        </div>
         <div
-          className={css({
-            display: "grid",
-            placeItems: "center",
-            "& svg": { h: 4, w: 4 }
-          })}
-          style={{ marginLeft: isCollapsed ? "0" : "auto" }}
+          className={css({ display: "grid" })}
+          style={{ justifyItems: isCollapsed ? "center" : "stretch" }}
         >
-          {logoutSlot}
+          <ThemeToggle collapsed={isCollapsed} />
         </div>
       </div>
     </aside>
