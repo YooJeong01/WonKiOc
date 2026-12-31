@@ -5,6 +5,8 @@ import { toKstDay } from "./calendar-days";
 
 export type CalendarEntry = {
   kind: "end" | "start";
+  /** 마감 시각이 이미 지난 공고. */
+  isClosed: boolean;
   posting: CalendarPosting;
   saved: SavedPostingWithDetail | undefined;
 };
@@ -19,11 +21,13 @@ export function getShortName(posting: CalendarPosting): string {
 
 const collator = new Intl.Collator("ko");
 
-/** 날짜별 시작·마감 공고. 북마크, 마감, 회사 이름 순으로 정렬한다. */
+/** 날짜별 시작·마감 공고. 북마크, 아직 안 끝난 것, 마감, 회사 이름 순으로 정렬한다. */
 export function groupEntriesByDay(
   postings: CalendarPosting[],
-  savedByPostingId: Map<string, SavedPostingWithDetail>
+  savedByPostingId: Map<string, SavedPostingWithDetail>,
+  now: string
 ): Map<string, CalendarEntry[]> {
+  const nowTime = new Date(now).getTime();
   const entriesByDay = new Map<string, CalendarEntry[]>();
   const add = (day: string, entry: CalendarEntry) => {
     const entries = entriesByDay.get(day);
@@ -35,10 +39,14 @@ export function groupEntriesByDay(
     const saved = savedByPostingId.get(posting.id);
     const endDay = posting.deadline ? toKstDay(new Date(posting.deadline)) : null;
 
-    if (endDay) add(endDay, { kind: "end", posting, saved });
+    const isClosed =
+      posting.deadline !== null &&
+      new Date(posting.deadline).getTime() < nowTime;
+
+    if (endDay) add(endDay, { isClosed, kind: "end", posting, saved });
     // 하루짜리 공고는 마감으로만 보여준다.
     if (posting.postedAt && posting.postedAt !== endDay) {
-      add(posting.postedAt, { kind: "start", posting, saved });
+      add(posting.postedAt, { isClosed, kind: "start", posting, saved });
     }
   }
 
@@ -46,6 +54,7 @@ export function groupEntriesByDay(
     entries.sort(
       (a, b) =>
         Number(Boolean(b.saved)) - Number(Boolean(a.saved)) ||
+        Number(a.isClosed) - Number(b.isClosed) ||
         collator.compare(a.kind, b.kind) ||
         collator.compare(getShortName(a.posting), getShortName(b.posting))
     );

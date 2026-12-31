@@ -30,6 +30,8 @@ const PANEL_TABS = [
 
 type CalendarViewProps = {
   month: string;
+  /** 서버가 화면을 만든 시각. 마감이 지났는지 서버와 브라우저가 같은 기준으로 판단한다. */
+  now: string;
   openPostings: Record<OpenPostingKind, OpenPostings>;
   postings: CalendarPosting[];
   savedPostings: SavedPostingWithDetail[];
@@ -40,6 +42,7 @@ type Selection = { day: string; postingId: string | null };
 
 export function CalendarView({
   month,
+  now,
   openPostings,
   postings,
   savedPostings,
@@ -66,9 +69,10 @@ export function CalendarView({
         savedOnly
           ? postings.filter((posting) => savedByPostingId.has(posting.id))
           : postings,
-        savedByPostingId
+        savedByPostingId,
+        now
       ),
-    [postings, savedByPostingId, savedOnly]
+    [now, postings, savedByPostingId, savedOnly]
   );
 
   // 다른 달로 넘어가면 고른 날짜가 화면에 없으므로 그 달 1일을 보여준다.
@@ -243,6 +247,7 @@ export function CalendarView({
             highlightedPostingId={selection.postingId}
             key={selectedDay}
             savedPostings={savedPostings}
+            today={today}
           />
         ) : (
           <OpenPostingsPanel

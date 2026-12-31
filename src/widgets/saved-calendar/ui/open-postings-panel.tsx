@@ -18,7 +18,7 @@ import { PostingCard } from "./posting-card";
 const HEADINGS: Record<OpenPostingKind, { title: string; description: string }> = {
   always: { title: "상시 공고", description: "마감일이 없는 공고, 최근 등록순" },
   ongoing: { title: "진행 중인 공고", description: "마감일이 남은 공고, 마감 가까운 순" },
-  soon: { title: "곧 마감하는 공고", description: `오늘부터 ${SOON_DAYS}일 안에 마감, 마감 가까운 순` }
+  soon: { title: "곧 마감될 공고", description: `오늘부터 ${SOON_DAYS}일 안에 마감, 마감 가까운 순` }
 };
 
 export function OpenPostingsPanel({
@@ -77,9 +77,9 @@ export function OpenPostingsPanel({
       ) : null}
       {loaded.map((posting) => (
         <PostingCard
-          closing={kind === "soon"}
           item={{ posting, saved: savedByPostingId.get(posting.id) }}
           key={posting.id}
+          tone={kind === "soon" ? "closing" : undefined}
         />
       ))}
       {hasFailed ? (

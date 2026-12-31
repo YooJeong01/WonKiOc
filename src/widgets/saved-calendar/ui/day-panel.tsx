@@ -11,31 +11,47 @@ type DayPanelProps = {
   entries: CalendarEntry[];
   highlightedPostingId: string | null;
   savedPostings: SavedPostingWithDetail[];
+  today: string;
 };
 
 export function DayPanel({
   day,
   entries,
   highlightedPostingId,
-  savedPostings
+  savedPostings,
+  today
 }: DayPanelProps) {
   const ongoing = getOngoingSaved(savedPostings, day).map((saved) => ({
     posting: saved.posting,
     saved
   }));
 
+  const ending = entries.filter((entry) => entry.kind === "end");
+  const closed = ending.filter((entry) => entry.isClosed);
+
   return (
     <div className={css({ display: "grid", gap: 5, p: "2px" })}>
       <h2 aria-live="polite" className={css({ textStyle: "lg" })}>
         {formatDay(day)}
       </h2>
-      <PostingSection
-        closing
-        emptyText="이날 마감하는 공고가 없습니다."
-        highlightedPostingId={highlightedPostingId}
-        items={entries.filter((entry) => entry.kind === "end")}
-        title="마감 공고"
-      />
+      {day >= today ? (
+        <PostingSection
+          emptyText="이날 마감될 공고가 없습니다."
+          highlightedPostingId={highlightedPostingId}
+          items={ending.filter((entry) => !entry.isClosed)}
+          title="곧 마감될 공고"
+          tone="closing"
+        />
+      ) : null}
+      {closed.length > 0 || day < today ? (
+        <PostingSection
+          emptyText="이날 마감된 공고가 없습니다."
+          highlightedPostingId={highlightedPostingId}
+          items={closed}
+          title="마감된 공고"
+          tone="closed"
+        />
+      ) : null}
       <PostingSection
         emptyText="이날 시작하는 공고가 없습니다."
         highlightedPostingId={highlightedPostingId}
@@ -53,17 +69,17 @@ export function DayPanel({
 }
 
 function PostingSection({
-  closing = false,
   emptyText,
   highlightedPostingId,
   items,
-  title
+  title,
+  tone
 }: {
-  closing?: boolean;
   emptyText: string;
   highlightedPostingId: string | null;
   items: PanelItem[];
   title: string;
+  tone?: "closed" | "closing";
 }) {
   return (
     <section className={css({ display: "grid", gap: 2 })}>
@@ -77,12 +93,12 @@ function PostingSection({
         })}
       >
         {title}
-        <Tag variant={closing ? "red" : "gray"}>{items.length}건</Tag>
+        <Tag variant={tone === "closing" ? "red" : "gray"}>{items.length}건</Tag>
       </h3>
       {items.length > 0 ? (
         items.map((item) => (
           <PostingCard
-            closing={closing}
+            tone={tone}
             isHighlighted={item.posting.id === highlightedPostingId}
             item={item}
             key={item.posting.id}

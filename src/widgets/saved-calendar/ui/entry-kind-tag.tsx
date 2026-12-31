@@ -4,12 +4,14 @@ import { css } from "../../../../styled-system/css";
 
 import type { CalendarEntry } from "../lib/day-entries";
 
-/** 캘린더 칸의 "끝"·"시" 표시. 건수를 넘기면 뒤에 붙인다. */
+/** 캘린더 칸의 "끝"·"시" 표시. 건수를 넘기면 뒤에 붙이고, 마감된 공고는 회색으로 그린다. */
 export function EntryKindTag({
   children,
+  isClosed = false,
   kind
 }: {
   children?: ReactNode;
+  isClosed?: boolean;
   kind: CalendarEntry["kind"];
 }) {
   return (
@@ -24,7 +26,12 @@ export function EntryKindTag({
         whiteSpace: "nowrap"
       })}
       style={
-        kind === "end"
+        isClosed
+          ? {
+              background: "var(--colors-tag-gray-bg)",
+              color: "var(--colors-text-faint)"
+            }
+          : kind === "end"
           ? {
               background: "var(--colors-tag-red-bg)",
               color: "var(--colors-tag-red-text)"

@@ -15,13 +15,14 @@ export type PanelItem = {
 };
 
 export function PostingCard({
-  closing = false,
   isHighlighted = false,
-  item: { posting, saved }
+  item: { posting, saved },
+  tone
 }: {
-  closing?: boolean;
   isHighlighted?: boolean;
   item: PanelItem;
+  /** 곧 마감이면 빨강, 이미 마감됐으면 회색으로 마감일을 보여준다. */
+  tone?: "closed" | "closing";
 }) {
   const companyName = posting.companyNameRaw ?? "회사명 미입력";
 
@@ -66,7 +67,13 @@ export function PostingCard({
           </h4>
           <Tag
             className={css({ fontWeight: 700, mt: 1 })}
-            variant={closing ? "red" : posting.deadline ? "yellow" : "gray"}
+            variant={
+              tone === "closing"
+                ? "red"
+                : tone === "closed" || !posting.deadline
+                  ? "gray"
+                  : "yellow"
+            }
           >
             {formatDeadline(posting.deadline)}
           </Tag>

@@ -159,9 +159,25 @@ function DayCell({
           position: "relative"
         })}
       >
-        {endCount > 0 ? <EntryKindTag kind="end">{endCount}</EntryKindTag> : null}
+        {endCount > 0 ? (
+          <EntryKindTag
+            isClosed={entries.every(
+              (entry) => entry.kind !== "end" || entry.isClosed
+            )}
+            kind="end"
+          >
+            {endCount}
+          </EntryKindTag>
+        ) : null}
         {startCount > 0 ? (
-          <EntryKindTag kind="start">{startCount}</EntryKindTag>
+          <EntryKindTag
+            isClosed={entries.every(
+              (entry) => entry.kind !== "start" || entry.isClosed
+            )}
+            kind="start"
+          >
+            {startCount}
+          </EntryKindTag>
         ) : null}
       </div>
 
@@ -214,7 +230,7 @@ function EntryButton({
 
   return (
     <button
-      aria-label={`${entry.kind === "end" ? "마감" : "시작"} ${name}${entry.saved ? ", 북마크함" : ""}`}
+      aria-label={`${entry.kind === "end" ? "마감" : "시작"} ${name}${entry.isClosed ? ", 마감됨" : ""}${entry.saved ? ", 북마크함" : ""}`}
       className={css({
         alignItems: "center",
         bg: "transparent",
@@ -233,11 +249,14 @@ function EntryButton({
         _focusVisible: { outline: "2px solid", outlineColor: "link" }
       })}
       onClick={onClick}
-      style={{ fontWeight: entry.saved ? 700 : 400 }}
+      style={{
+        color: entry.isClosed ? "var(--colors-text-faint)" : undefined,
+        fontWeight: entry.saved ? 700 : 400
+      }}
       title={`${name} · ${entry.posting.role}`}
       type="button"
     >
-      <EntryKindTag kind={entry.kind} />
+      <EntryKindTag isClosed={entry.isClosed} kind={entry.kind} />
       <span
         className={css({
           flex: 1,
@@ -254,7 +273,13 @@ function EntryButton({
         className={css({ flexShrink: 0, h: "14px", w: "14px" })}
         fill="currentColor"
         strokeWidth={0}
-        style={{ color: entry.saved ? "#F5B301" : "var(--colors-border-strong)" }}
+        style={{
+          color: !entry.saved
+            ? "var(--colors-border-strong)"
+            : entry.isClosed
+              ? "var(--colors-text-faint)"
+              : "#F5B301"
+        }}
       />
     </button>
   );

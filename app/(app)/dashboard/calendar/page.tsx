@@ -22,7 +22,8 @@ export default async function DashboardCalendarPage({
   }
 
   const supabase = await createSupabaseServerClient();
-  const today = toKstDay(new Date());
+  const now = new Date();
+  const today = toKstDay(now);
   const requestedMonth = (await searchParams)?.month ?? "";
   const month = /^20\d{2}-(0[1-9]|1[0-2])$/.test(requestedMonth)
     ? requestedMonth
@@ -74,6 +75,7 @@ export default async function DashboardCalendarPage({
 
         <CalendarView
           month={month}
+          now={now.toISOString()}
           openPostings={{ always, ongoing, soon }}
           postings={postings}
           savedPostings={savedPostings}
