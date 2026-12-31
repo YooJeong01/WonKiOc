@@ -2,31 +2,43 @@
 
 import { useState, useTransition } from "react";
 
-import type { CalendarPosting } from "@/entities/job-posting";
+import {
+  SOON_DAYS,
+  type OpenPostingKind,
+  type OpenPostings
+} from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
 import { Button } from "@/shared/ui/button";
+import { Tag } from "@/shared/ui/tag";
 import { css } from "../../../../styled-system/css";
 
-import { loadAlwaysOpenPostings } from "../lib/load-always-open.server";
+import { loadOpenPostings } from "../lib/load-open-postings.server";
 import { PostingCard } from "./posting-card";
 
-export type AlwaysOpenPostings = { postings: CalendarPosting[]; total: number };
+const HEADINGS: Record<OpenPostingKind, { title: string; description: string }> = {
+  always: { title: "상시 공고", description: "마감일이 없는 공고, 최근 등록순" },
+  ongoing: { title: "진행 중인 공고", description: "마감일이 남은 공고, 마감 가까운 순" },
+  soon: { title: "곧 마감하는 공고", description: `오늘부터 ${SOON_DAYS}일 안에 마감, 마감 가까운 순` }
+};
 
-export function AlwaysOpenPanel({
+export function OpenPostingsPanel({
   initial,
+  kind,
   savedByPostingId
 }: {
-  initial: AlwaysOpenPostings;
+  initial: OpenPostings;
+  kind: OpenPostingKind;
   savedByPostingId: Map<string, SavedPostingWithDetail>;
 }) {
   const [loaded, setLoaded] = useState(initial.postings);
   const [hasFailed, setHasFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const { title, description } = HEADINGS[kind];
 
   const loadMore = () =>
     startTransition(async () => {
       setHasFailed(false);
-      const next = await loadAlwaysOpenPostings(loaded.length).catch(() => null);
+      const next = await loadOpenPostings(kind, loaded.length).catch(() => null);
       if (!next) {
         setHasFailed(true);
         return;
@@ -38,21 +50,34 @@ export function AlwaysOpenPanel({
       });
     });
 
-  if (initial.total === 0) {
-    return (
-      <p className={css({ color: "textMuted", textStyle: "sm" })}>
-        상시 공고가 없습니다.
-      </p>
-    );
-  }
-
   return (
-    <div className={css({ display: "grid", gap: 3, p: "2px" })}>
-      <p className={css({ color: "textMuted", textStyle: "sm" })}>
-        마감일이 나와 있지 않은 공고입니다. 최근 등록순.
-      </p>
+    <div className={css({ display: "grid", gap: 2, p: "2px" })}>
+      <div className={css({ mb: 1 })}>
+        <h2
+          className={css({
+            alignItems: "center",
+            display: "flex",
+            gap: 2,
+            textStyle: "lg"
+          })}
+        >
+          {title}
+          <Tag variant={kind === "soon" ? "red" : "gray"}>
+            {initial.total.toLocaleString("ko-KR")}건
+          </Tag>
+        </h2>
+        <p className={css({ color: "textMuted", mt: 1, textStyle: "xs" })}>
+          {description}
+        </p>
+      </div>
+      {loaded.length === 0 ? (
+        <p className={css({ color: "textMuted", textStyle: "sm" })}>
+          해당하는 공고가 없습니다.
+        </p>
+      ) : null}
       {loaded.map((posting) => (
         <PostingCard
+          closing={kind === "soon"}
           item={{ posting, saved: savedByPostingId.get(posting.id) }}
           key={posting.id}
         />

@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 
 import { formatDeadline, type CalendarPosting } from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
-import { SavedMemoForm } from "@/features/edit-saved-memo";
+import { SavedMemo } from "@/features/edit-saved-memo";
 import { SaveToggle } from "@/features/toggle-saved-posting";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -23,56 +23,84 @@ export function PostingCard({
   isHighlighted?: boolean;
   item: PanelItem;
 }) {
+  const companyName = posting.companyNameRaw ?? "회사명 미입력";
+
   return (
     <Card
-      className={css({ minW: 0, p: 4 })}
+      className={css({ minW: 0, pl: 3, pr: 1, py: 2 })}
       data-posting-id={posting.id}
       style={
         isHighlighted ? { outline: "2px solid var(--colors-link)" } : undefined
       }
     >
-      <p className={css({ color: "textMuted", textStyle: "sm" })}>
-        {posting.companyNameRaw ?? "회사명 미입력"}
-      </p>
-      <h4
+      <div
         className={css({
-          fontWeight: 600,
-          mt: 1,
-          overflowWrap: "anywhere",
-          textStyle: "md"
+          alignItems: "center",
+          display: "grid",
+          gap: 1,
+          gridTemplateColumns: "minmax(0, 1fr) auto"
         })}
       >
-        {posting.role}
-      </h4>
-      <Tag
-        className={css({ fontWeight: 700, mt: 2 })}
-        variant={closing ? "red" : posting.deadline ? "yellow" : "gray"}
-      >
-        {formatDeadline(posting.deadline)}
-      </Tag>
-      <div className={css({ display: "flex", flexWrap: "wrap", gap: 2, mt: 3 })}>
-        <SaveToggle
-          confirmRemoveMessage={
-            saved?.memo
-              ? "북마크를 풀면 이 공고에 적은 메모도 지워집니다. 풀까요?"
-              : undefined
-          }
-          initialSaved={Boolean(saved)}
-          jobPostingId={posting.id}
-        />
-        {posting.url ? (
-          <Button asChild variant="secondary">
-            <a href={posting.url} rel="noreferrer" target="_blank">
-              <ExternalLink aria-hidden="true" className={css({ h: 4, w: 4 })} />
-              원문 보기
-            </a>
-          </Button>
-        ) : null}
+        <div className={css({ minW: 0 })}>
+          <p
+            className={css({
+              color: "textMuted",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              textStyle: "xs",
+              whiteSpace: "nowrap"
+            })}
+          >
+            {companyName}
+          </p>
+          <h4
+            className={css({
+              fontWeight: 600,
+              lineClamp: 2,
+              overflowWrap: "anywhere",
+              textStyle: "sm"
+            })}
+            title={posting.role}
+          >
+            {posting.role}
+          </h4>
+          <Tag
+            className={css({ fontWeight: 700, mt: 1 })}
+            variant={closing ? "red" : posting.deadline ? "yellow" : "gray"}
+          >
+            {formatDeadline(posting.deadline)}
+          </Tag>
+        </div>
+        <div className={css({ display: "flex" })}>
+          <SaveToggle
+            confirmRemoveMessage={
+              saved?.memo
+                ? "북마크를 풀면 이 공고에 적은 메모도 지워집니다. 풀까요?"
+                : undefined
+            }
+            iconLabel={`${companyName} 북마크`}
+            initialSaved={Boolean(saved)}
+            jobPostingId={posting.id}
+          />
+          {posting.url ? (
+            <Button asChild size="icon" variant="ghost">
+              <a
+                aria-label={`${companyName} 원문 보기`}
+                href={posting.url}
+                rel="noreferrer"
+                target="_blank"
+                title="원문 보기"
+              >
+                <ExternalLink aria-hidden="true" className={css({ h: 4, w: 4 })} />
+              </a>
+            </Button>
+          ) : null}
+        </div>
       </div>
       {saved ? (
-        <SavedMemoForm
+        <SavedMemo
           initialMemo={saved.memo}
-          label={`${posting.companyNameRaw ?? posting.role} 메모`}
+          label={`${companyName} 메모`}
           savedPostingId={saved.id}
         />
       ) : null}

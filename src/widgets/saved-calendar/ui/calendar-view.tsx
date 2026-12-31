@@ -4,7 +4,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
-import type { CalendarPosting } from "@/entities/job-posting";
+import {
+  getSoonLimit,
+  type CalendarPosting,
+  type OpenPostingKind,
+  type OpenPostings
+} from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -12,13 +17,20 @@ import { css } from "../../../../styled-system/css";
 
 import { getMonthGrid, shiftMonth } from "../lib/calendar-days";
 import { groupEntriesByDay } from "../lib/day-entries";
-import { AlwaysOpenPanel, type AlwaysOpenPostings } from "./always-open-panel";
 import { DayPanel } from "./day-panel";
 import { MonthGrid } from "./month-grid";
+import { OpenPostingsPanel } from "./open-postings-panel";
+
+const PANEL_TABS = [
+  { value: "day", label: "전체" },
+  { value: "ongoing", label: "진행 중" },
+  { value: "soon", label: "곧 마감" },
+  { value: "always", label: "상시" }
+] as const;
 
 type CalendarViewProps = {
-  alwaysOpen: AlwaysOpenPostings;
   month: string;
+  openPostings: Record<OpenPostingKind, OpenPostings>;
   postings: CalendarPosting[];
   savedPostings: SavedPostingWithDetail[];
   today: string;
@@ -27,8 +39,8 @@ type CalendarViewProps = {
 type Selection = { day: string; postingId: string | null };
 
 export function CalendarView({
-  alwaysOpen,
   month,
+  openPostings,
   postings,
   savedPostings,
   today
@@ -40,7 +52,7 @@ export function CalendarView({
     day: today,
     postingId: null
   });
-  const [panelTab, setPanelTab] = useState<"always" | "day">("day");
+  const [panelTab, setPanelTab] = useState<OpenPostingKind | "day">("day");
   const panelRef = useRef<HTMLDivElement>(null);
 
   const days = useMemo(() => getMonthGrid(month), [month]);
@@ -158,7 +170,7 @@ export function CalendarView({
               type="button"
               variant={savedOnly ? "ghost" : "secondary"}
             >
-              전체
+              모든 공고
             </Button>
             <Button
               aria-pressed={savedOnly}
@@ -201,32 +213,28 @@ export function CalendarView({
             bg: "bg",
             display: "flex",
             gap: 1,
-            mb: 4,
+            mb: 3,
             p: "2px",
             xl: { position: "sticky", top: 0, zIndex: 1 }
           })}
           role="group"
         >
-          <Button
-            aria-pressed={panelTab === "day"}
-            className={css({ flex: 1 })}
-            onClick={() => setPanelTab("day")}
-            size="sm"
-            type="button"
-            variant={panelTab === "day" ? "secondary" : "ghost"}
-          >
-            날짜별 공고
-          </Button>
-          <Button
-            aria-pressed={panelTab === "always"}
-            className={css({ flex: 1 })}
-            onClick={() => setPanelTab("always")}
-            size="sm"
-            type="button"
-            variant={panelTab === "always" ? "secondary" : "ghost"}
-          >
-            상시 공고 {alwaysOpen.total.toLocaleString("ko-KR")}
-          </Button>
+          {PANEL_TABS.map(({ label, value }) => (
+            <Button
+              aria-pressed={panelTab === value}
+              className={css({ flex: 1 })}
+              key={value}
+              onClick={() => {
+                setPanelTab(value);
+                panelRef.current?.scrollTo({ top: 0 });
+              }}
+              size="sm"
+              type="button"
+              variant={panelTab === value ? "secondary" : "ghost"}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
         {panelTab === "day" ? (
           <DayPanel
@@ -237,12 +245,37 @@ export function CalendarView({
             savedPostings={savedPostings}
           />
         ) : (
-          <AlwaysOpenPanel
-            initial={alwaysOpen}
+          <OpenPostingsPanel
+            initial={
+              savedOnly
+                ? pickOpenSaved(savedPostings, panelTab)
+                : openPostings[panelTab]
+            }
+            key={`${panelTab}-${savedOnly}`}
+            kind={panelTab}
             savedByPostingId={savedByPostingId}
           />
         )}
       </div>
     </div>
   );
+}
+
+/** "북마크만"일 때는 이미 받아둔 북마크에서 고른다. */
+function pickOpenSaved(
+  savedPostings: SavedPostingWithDetail[],
+  kind: OpenPostingKind
+): OpenPostings {
+  const now = Date.now();
+  const latest = kind === "soon" ? getSoonLimit(now).getTime() : Infinity;
+  const postings = savedPostings
+    .map((saved) => saved.posting)
+    .filter(({ deadline }) => {
+      if (kind === "always" || !deadline) return kind === "always" && !deadline;
+      const time = new Date(deadline).getTime();
+      return now <= time && time <= latest;
+    })
+    .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
+
+  return { postings, total: postings.length };
 }

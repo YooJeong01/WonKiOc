@@ -1,1 +1,1 @@
-export { SavedMemoForm } from "./ui/saved-memo-form";
+export { SavedMemo } from "./ui/saved-memo";

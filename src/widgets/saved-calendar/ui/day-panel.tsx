@@ -25,8 +25,8 @@ export function DayPanel({
   }));
 
   return (
-    <div className={css({ display: "grid", gap: 6, p: "2px" })}>
-      <h2 aria-live="polite" className={css({ textStyle: "xl" })}>
+    <div className={css({ display: "grid", gap: 5, p: "2px" })}>
+      <h2 aria-live="polite" className={css({ textStyle: "lg" })}>
         {formatDay(day)}
       </h2>
       <PostingSection
@@ -66,14 +66,14 @@ function PostingSection({
   title: string;
 }) {
   return (
-    <section className={css({ display: "grid", gap: 3 })}>
+    <section className={css({ display: "grid", gap: 2 })}>
       <h3
         className={css({
           alignItems: "center",
           display: "flex",
           fontWeight: 700,
           gap: 2,
-          textStyle: "md"
+          textStyle: "sm"
         })}
       >
         {title}

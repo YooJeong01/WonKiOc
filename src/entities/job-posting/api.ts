@@ -9,7 +9,9 @@ import type {
   CareerLevel,
   EmploymentType,
   JobPosting,
-  NewJobPostingInput
+  NewJobPostingInput,
+  OpenPostingKind,
+  OpenPostings
 } from "./model";
 
 type JobPostingRow = Database["public"]["Tables"]["job_postings"]["Row"];
@@ -172,17 +174,35 @@ function mapCalendarRow(
   };
 }
 
-/** 마감일이 없는 상시 공고. 최근에 등록된 순. RLS가 본인 공고만 노출한다. */
-export async function listAlwaysOpenPostings(
+/** 이 일수 안에 마감하면 "곧 마감"으로 본다. */
+export const SOON_DAYS = 7;
+
+/**
+ * 지금 지원할 수 있는 공고 한 페이지. RLS가 본인 공고만 노출한다.
+ * - ongoing: 마감일이 남은 공고, 마감이 가까운 순
+ * - soon: 그중 SOON_DAYS일 안에 마감하는 공고
+ * - always: 마감일이 없는 상시 공고, 최근에 등록된 순
+ */
+export async function listOpenPostings(
   supabase: SupabaseClient<Database>,
-  { offset, limit }: { offset: number; limit: number }
-): Promise<{ postings: CalendarPosting[]; total: number }> {
-  const { data, error, count } = await supabase
+  { kind, limit, offset }: { kind: OpenPostingKind; limit: number; offset: number }
+): Promise<OpenPostings> {
+  let query = supabase
     .from("job_postings")
-    .select(CALENDAR_COLUMNS, { count: "exact" })
-    .is("deadline", null)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
+    .select(CALENDAR_COLUMNS, { count: "exact" });
+
+  if (kind === "always") {
+    query = query.is("deadline", null).order("created_at", { ascending: false });
+  } else {
+    const now = Date.now();
+    query = query.gte("deadline", new Date(now).toISOString()).order("deadline");
+    if (kind === "soon") {
+      query = query.lte("deadline", getSoonLimit(now).toISOString());
+    }
+  }
+
+  const { data, error, count } = await query
+    .order("id")
     .range(offset, offset + limit - 1);
 
   if (error) {
@@ -190,6 +210,10 @@ export async function listAlwaysOpenPostings(
   }
 
   return { postings: data.map(mapCalendarRow), total: count ?? data.length };
+}
+
+export function getSoonLimit(now: number): Date {
+  return new Date(now + SOON_DAYS * 86_400_000);
 }
 
 /**

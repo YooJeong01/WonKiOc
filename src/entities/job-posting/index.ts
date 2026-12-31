@@ -6,13 +6,17 @@ export {
   type CareerLevel,
   type EmploymentType,
   type JobPosting,
-  type NewJobPostingInput
+  type NewJobPostingInput,
+  type OpenPostingKind,
+  type OpenPostings
 } from "./model";
 export {
+  SOON_DAYS,
+  getSoonLimit,
   insertJobPosting,
-  listAlwaysOpenPostings,
   listCalendarPostings,
-  listJobPostings
+  listJobPostings,
+  listOpenPostings
 } from "./api";
 export type { ListJobPostingsOptions, ListJobPostingsResult } from "./api";
 export { getDdayBadge, type DdayBadge } from "./d-day";
