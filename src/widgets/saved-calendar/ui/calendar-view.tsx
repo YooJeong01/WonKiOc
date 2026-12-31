@@ -1,244 +1,200 @@
 "use client";
 
-import { ko } from "date-fns/locale/ko";
-import { format, getDay, parse, startOfWeek } from "date-fns";
-import { ExternalLink } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
-import { formatDeadline } from "@/entities/job-posting";
+import type { CalendarPosting } from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
-import { SavedMemoForm } from "@/features/edit-saved-memo";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
-import { Tag } from "@/shared/ui/tag";
 import { css } from "../../../../styled-system/css";
 
-import {
-  getEventsOnDate,
-  splitByDeadline,
-  toSavedCalendarEvents,
-  type SavedCalendarEvent
-} from "../lib/to-events";
-
-const locales = { ko };
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek: () => startOfWeek(new Date(), { locale: ko }),
-  getDay,
-  locales
-});
-
-const messages = { showMore: (total: number) => `+${total}개` };
-
-type Selection =
-  | { kind: "event"; event: SavedCalendarEvent }
-  | { kind: "date"; date: Date };
+import { getMonthGrid, shiftMonth } from "../lib/calendar-days";
+import { groupEntriesByDay } from "../lib/day-entries";
+import { DayPanel } from "./day-panel";
+import { MonthGrid } from "./month-grid";
 
 type CalendarViewProps = {
+  month: string;
+  postings: CalendarPosting[];
   savedPostings: SavedPostingWithDetail[];
+  today: string;
 };
 
-export function CalendarView({ savedPostings }: CalendarViewProps) {
-  const [selected, setSelected] = useState<Selection | null>(null);
+type Selection = { day: string; postingId: string | null };
+
+export function CalendarView({
+  month,
+  postings,
+  savedPostings,
+  today
+}: CalendarViewProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [selection, setSelection] = useState<Selection>({
+    day: today,
+    postingId: null
+  });
   const panelRef = useRef<HTMLDivElement>(null);
-  const events = useMemo(
-    () => toSavedCalendarEvents(savedPostings),
-    [savedPostings]
-  );
+
+  const days = useMemo(() => getMonthGrid(month), [month]);
+  const entriesByDay = useMemo(() => {
+    const savedByPostingId = new Map(
+      savedPostings.map((saved) => [saved.jobPostingId, saved])
+    );
+    return groupEntriesByDay(
+      savedOnly
+        ? postings.filter((posting) => savedByPostingId.has(posting.id))
+        : postings,
+      savedByPostingId
+    );
+  }, [postings, savedOnly, savedPostings]);
+
+  // 다른 달로 넘어가면 고른 날짜가 화면에 없으므로 그 달 1일을 보여준다.
+  const selectedDay = days.includes(selection.day)
+    ? selection.day
+    : days.includes(today)
+      ? today
+      : `${month}-01`;
 
   useEffect(() => {
-    if (selected) {
-      panelRef.current?.scrollIntoView({ block: "nearest" });
-    }
-  }, [selected]);
+    if (!selection.postingId) return;
+    panelRef.current
+      ?.querySelector(`[data-posting-id="${selection.postingId}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [selection]);
 
-  const selectDate = (date: Date) => setSelected({ kind: "date", date });
+  const goToMonth = (next: string) =>
+    startTransition(() =>
+      router.push(`/dashboard/calendar?month=${next}`, { scroll: false })
+    );
+
+  const select = (day: string, postingId: string | null) => {
+    setSelection({ day, postingId });
+    // 좁은 화면에서는 목록이 캘린더 아래에 있어 그쪽으로 옮겨준다.
+    if (!window.matchMedia("(min-width: 1280px)").matches) {
+      requestAnimationFrame(() =>
+        panelRef.current?.scrollIntoView({ block: "start" })
+      );
+    } else {
+      panelRef.current?.scrollTo({ top: 0 });
+    }
+  };
+
+  const [year, monthNumber] = month.split("-").map(Number);
 
   return (
     <div
       className={css({
+        alignItems: "start",
         display: "grid",
         gap: 6,
-        gridTemplateColumns: "minmax(0, 1fr)"
+        gridTemplateColumns: {
+          base: "minmax(0, 1fr)",
+          xl: "minmax(0, 1fr) 360px"
+        }
       })}
     >
-      <Card className={css({ h: "680px", p: 3 })}>
-        <Calendar
-          culture="ko"
-          defaultView={Views.MONTH}
-          doShowMoreDrillDown={false}
-          endAccessor="end"
-          events={events}
-          localizer={localizer}
-          messages={messages}
-          components={{ event: DotEvent }}
-          onSelectEvent={(event: SavedCalendarEvent) =>
-            setSelected({ kind: "event", event })
-          }
-          onSelectSlot={({ start }) => selectDate(start)}
-          onShowMore={(_events, date) => selectDate(date)}
-          selectable
-          startAccessor="start"
-          views={[Views.MONTH]}
-        />
+      <Card className={css({ overflow: "hidden" })}>
+        <div
+          className={css({
+            alignItems: "center",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 2,
+            justifyContent: "space-between",
+            p: 3
+          })}
+        >
+          <div className={css({ alignItems: "center", display: "flex", gap: 1 })}>
+            <Button
+              aria-label="이전 달"
+              onClick={() => goToMonth(shiftMonth(month, -1))}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <ChevronLeft aria-hidden="true" className={css({ h: 5, w: 5 })} />
+            </Button>
+            <h2 aria-live="polite" className={css({ textStyle: "xl", whiteSpace: "nowrap" })}>
+              {year}년 {monthNumber}월
+            </h2>
+            <Button
+              aria-label="다음 달"
+              onClick={() => goToMonth(shiftMonth(month, 1))}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <ChevronRight aria-hidden="true" className={css({ h: 5, w: 5 })} />
+            </Button>
+            <Button
+              onClick={() => {
+                select(today, null);
+                if (month !== today.slice(0, 7)) goToMonth(today.slice(0, 7));
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              오늘
+            </Button>
+          </div>
+          <div aria-label="공고 범위" className={css({ display: "flex", gap: 1 })} role="group">
+            <Button
+              aria-pressed={!savedOnly}
+              onClick={() => setSavedOnly(false)}
+              size="sm"
+              type="button"
+              variant={savedOnly ? "ghost" : "secondary"}
+            >
+              전체
+            </Button>
+            <Button
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly(true)}
+              size="sm"
+              type="button"
+              variant={savedOnly ? "secondary" : "ghost"}
+            >
+              북마크만
+            </Button>
+          </div>
+        </div>
+        <div aria-busy={isPending} style={{ opacity: isPending ? 0.5 : 1 }}>
+          <MonthGrid
+            days={days}
+            entriesByDay={entriesByDay}
+            month={month}
+            onSelect={select}
+            selectedDay={selectedDay}
+            today={today}
+          />
+        </div>
       </Card>
 
-      {selected ? (
-        <div
-          aria-live="polite"
-          ref={panelRef}
-        >
-          {selected.kind === "date" ? (
-            <DayPostings date={selected.date} events={events} />
-          ) : (
-            <SelectedPostingPanel event={selected.event} />
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function DayPostings({
-  date,
-  events
-}: {
-  date: Date;
-  events: SavedCalendarEvent[];
-}) {
-  const { closing, ongoing } = splitByDeadline(
-    getEventsOnDate(events, date),
-    date
-  );
-
-  return (
-    <div className={css({ display: "grid", gap: 6 })}>
-      <h2 className={css({ textStyle: "lg" })}>
-        {format(date, "M월 d일 (EEE)", { locale: ko })}
-      </h2>
-      <PostingSection
-        closing
-        emptyText="이날 마감하는 공고가 없습니다."
-        events={closing}
-        title="마감 공고"
-      />
-      <PostingSection
-        emptyText="진행 중인 공고가 없습니다."
-        events={ongoing}
-        title="진행 중인 공고"
-      />
-    </div>
-  );
-}
-
-function PostingSection({
-  closing = false,
-  emptyText,
-  events,
-  title
-}: {
-  closing?: boolean;
-  emptyText: string;
-  events: SavedCalendarEvent[];
-  title: string;
-}) {
-  return (
-    <section className={css({ display: "grid", gap: 3 })}>
-      <h3
-        className={css({
-          alignItems: "center",
-          display: "flex",
-          fontWeight: 700,
-          gap: 2,
-          textStyle: "md"
-        })}
-      >
-        {title}
-        <Tag variant={closing ? "red" : "gray"}>{events.length}건</Tag>
-      </h3>
-      {events.length > 0 ? (
-        events.map((event) => (
-          <SelectedPostingPanel
-            closing={closing}
-            event={event}
-            key={event.resource.id}
-          />
-        ))
-      ) : (
-        <p className={css({ color: "textMuted", textStyle: "sm" })}>
-          {emptyText}
-        </p>
-      )}
-    </section>
-  );
-}
-
-function DotEvent({ event }: { event: SavedCalendarEvent; title?: string }) {
-  return (
-    <span
-      aria-label={event.title}
-      className={css({
-        bg: "tagBlue.text",
-        borderRadius: "pill",
-        display: "block",
-        h: "7px",
-        w: "7px"
-      })}
-      title={event.title}
-    />
-  );
-}
-
-function SelectedPostingPanel({
-  closing = false,
-  event
-}: {
-  closing?: boolean;
-  event: SavedCalendarEvent;
-}) {
-  const posting = event.resource.posting;
-
-  return (
-    <Card className={css({ p: 5 })}>
       <div
         className={css({
-          alignItems: { md: "flex-start" },
-          display: "flex",
-          flexDirection: { base: "column", md: "row" },
-          gap: 3,
-          justifyContent: "space-between"
+          scrollMarginTop: 4,
+          xl: {
+            maxH: "calc(100dvh - 2rem)",
+            overflowY: "auto",
+            position: "sticky",
+            top: 4
+          }
         })}
+        ref={panelRef}
       >
-        <div className={css({ minW: 0 })}>
-          <p className={css({ color: "textMuted", textStyle: "sm" })}>
-            {posting.companyNameRaw ?? "회사명 미입력"}
-          </p>
-          <h4 className={css({ mt: 1, textStyle: "lg" })}>
-            {posting.role}
-          </h4>
-          <Tag
-            className={css({ fontWeight: 700, mt: 2 })}
-            variant={closing ? "red" : posting.deadline ? "yellow" : "gray"}
-          >
-            {formatDeadline(posting.deadline)}
-          </Tag>
-        </div>
-        {posting.url ? (
-          <Button asChild variant="secondary">
-            <a href={posting.url} rel="noreferrer" target="_blank">
-              <ExternalLink aria-hidden="true" className="size-4" />
-              원문 보기
-            </a>
-          </Button>
-        ) : null}
+        <DayPanel
+          day={selectedDay}
+          entries={entriesByDay.get(selectedDay) ?? []}
+          highlightedPostingId={selection.postingId}
+          key={selectedDay}
+          savedPostings={savedPostings}
+        />
       </div>
-      <SavedMemoForm
-        initialMemo={event.resource.memo}
-        label={`${posting.companyNameRaw ?? posting.role} 메모`}
-        savedPostingId={event.resource.id}
-      />
-    </Card>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import type { Database } from "@/shared/api";
 import { extractCareerLevel } from "@server/job-postings/career-level";
 import { endOfDayKstToIso } from "@server/job-postings/kst-deadline";
 import type {
+  CalendarPosting,
   CareerLevel,
   EmploymentType,
   JobPosting,
@@ -148,6 +149,49 @@ export async function listJobPostings(
     page,
     totalPages: Math.ceil(total / limit)
   };
+}
+
+/** Supabase가 한 번에 돌려주는 최대 행 수. */
+const PAGE_SIZE = 1000;
+
+/** 기간(한국 날짜, 양 끝 포함) 안에 시작하거나 마감하는 공고. RLS가 본인 공고만 노출한다. */
+export async function listCalendarPostings(
+  supabase: SupabaseClient<Database>,
+  { from, to }: { from: string; to: string }
+): Promise<CalendarPosting[]> {
+  const deadlineFrom = new Date(`${from}T00:00:00+09:00`).toISOString();
+  const deadlineTo = endOfDayKstToIso(to);
+  const postings: CalendarPosting[] = [];
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("job_postings")
+      .select("id, company_name_raw, role, posted_at, deadline, url")
+      .or(
+        `and(posted_at.gte.${from},posted_at.lte.${to}),and(deadline.gte.${deadlineFrom},deadline.lte.${deadlineTo})`
+      )
+      .order("id")
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (error) {
+      throw error;
+    }
+
+    postings.push(
+      ...data.map((row) => ({
+        id: row.id,
+        companyNameRaw: row.company_name_raw,
+        role: row.role,
+        postedAt: row.posted_at,
+        deadline: row.deadline,
+        url: row.url
+      }))
+    );
+
+    if (data.length < PAGE_SIZE) {
+      return postings;
+    }
+  }
 }
 
 function escapeLike(value: string): string {

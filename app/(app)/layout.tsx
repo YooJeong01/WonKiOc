@@ -44,7 +44,9 @@ export default async function AppLayout({
           mx: "auto",
           px: { base: 4, md: 8 },
           py: { base: 6, md: 8 },
-          w: "full"
+          w: "full",
+          // 캘린더처럼 옆에 목록을 두는 화면은 넓게 쓴다.
+          "&:has([data-wide-page])": { maxW: "1680px" }
         })}
       >
         {children}

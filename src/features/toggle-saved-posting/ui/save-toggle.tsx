@@ -12,10 +12,13 @@ type SaveToggleProps = {
   jobPostingId: string;
   initialSaved: boolean;
   className?: string;
+  /** 있으면 북마크를 풀기 전에 이 문구로 확인을 받는다. */
+  confirmRemoveMessage?: string;
 };
 
 export function SaveToggle({
   className,
+  confirmRemoveMessage,
   initialSaved,
   jobPostingId
 }: SaveToggleProps) {
@@ -25,6 +28,9 @@ export function SaveToggle({
 
   function handleClick() {
     const next = !isSaved;
+    if (!next && confirmRemoveMessage && !window.confirm(confirmRemoveMessage)) {
+      return;
+    }
     setError(null);
     setIsSaved(next);
 
