@@ -37,8 +37,8 @@ export function EntryKindTag({
               color: "var(--colors-tag-red-text)"
             }
           : {
-              background: "var(--colors-tag-blue-bg)",
-              color: "var(--colors-tag-blue-text)"
+              background: "var(--colors-tag-green-bg)",
+              color: "var(--colors-tag-green-text)"
             }
       }
     >
