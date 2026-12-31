@@ -4,30 +4,31 @@ import { useState, useTransition } from "react";
 
 import {
   SOON_DAYS,
-  type OpenPostingKind,
-  type OpenPostings
+  type PostingListKind,
+  type PostingListPage
 } from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
 import { Button } from "@/shared/ui/button";
 import { Tag } from "@/shared/ui/tag";
 import { css } from "../../../../styled-system/css";
 
-import { loadOpenPostings } from "../lib/load-open-postings.server";
+import { loadPostingList } from "../lib/load-posting-list.server";
 import { PostingCard } from "./posting-card";
 
-const HEADINGS: Record<OpenPostingKind, { title: string; description: string }> = {
+const HEADINGS: Record<PostingListKind, { title: string; description: string }> = {
   always: { title: "상시 공고", description: "마감일이 없는 공고, 최근 등록순" },
+  closed: { title: "마감된 공고", description: "마감이 지난 공고, 최근 마감순" },
   ongoing: { title: "진행 중인 공고", description: "마감일이 남은 공고, 마감 가까운 순" },
   soon: { title: "곧 마감될 공고", description: `오늘부터 ${SOON_DAYS}일 안에 마감, 마감 가까운 순` }
 };
 
-export function OpenPostingsPanel({
+export function PostingListPanel({
   initial,
   kind,
   savedByPostingId
 }: {
-  initial: OpenPostings;
-  kind: OpenPostingKind;
+  initial: PostingListPage;
+  kind: PostingListKind;
   savedByPostingId: Map<string, SavedPostingWithDetail>;
 }) {
   const [loaded, setLoaded] = useState(initial.postings);
@@ -38,7 +39,7 @@ export function OpenPostingsPanel({
   const loadMore = () =>
     startTransition(async () => {
       setHasFailed(false);
-      const next = await loadOpenPostings(kind, loaded.length).catch(() => null);
+      const next = await loadPostingList(kind, loaded.length).catch(() => null);
       if (!next) {
         setHasFailed(true);
         return;
@@ -79,7 +80,9 @@ export function OpenPostingsPanel({
         <PostingCard
           item={{ posting, saved: savedByPostingId.get(posting.id) }}
           key={posting.id}
-          tone={kind === "soon" ? "closing" : undefined}
+          tone={
+            kind === "soon" ? "closing" : kind === "closed" ? "closed" : undefined
+          }
         />
       ))}
       {hasFailed ? (

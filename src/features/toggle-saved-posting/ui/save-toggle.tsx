@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Loader2, Star } from "lucide-react";
+import { Bookmark, BookmarkCheck, Loader2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/shared/ui/button";
@@ -14,7 +14,7 @@ type SaveToggleProps = {
   className?: string;
   /** 있으면 북마크를 풀기 전에 이 문구로 확인을 받는다. */
   confirmRemoveMessage?: string;
-  /** 있으면 글자 없이 별 아이콘만 보여주고, 이 문구를 버튼 이름으로 쓴다. */
+  /** 있으면 글자 없이 책갈피 아이콘만 보여주고, 이 문구를 버튼 이름으로 쓴다. */
   iconLabel?: string;
 };
 
@@ -59,12 +59,12 @@ export function SaveToggle({
         variant={iconLabel ? "ghost" : "secondary"}
       >
         {iconLabel ? (
-          <Star
+          <Bookmark
             aria-hidden="true"
             className={css({ h: 5, w: 5 })}
-            fill="currentColor"
-            strokeWidth={0}
-            style={{ color: isSaved ? "#F5B301" : "var(--colors-border-strong)" }}
+            fill={isSaved ? "currentColor" : "none"}
+            strokeWidth={2}
+            style={{ color: isSaved ? "#2F7DE1" : "var(--colors-border-strong)" }}
           />
         ) : isPending ? (
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />

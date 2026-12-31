@@ -43,15 +43,6 @@ export function DayPanel({
           tone="closing"
         />
       ) : null}
-      {closed.length > 0 || day < today ? (
-        <PostingSection
-          emptyText="이날 마감된 공고가 없습니다."
-          highlightedPostingId={highlightedPostingId}
-          items={closed}
-          title="마감된 공고"
-          tone="closed"
-        />
-      ) : null}
       <PostingSection
         emptyText="이날 시작하는 공고가 없습니다."
         highlightedPostingId={highlightedPostingId}
@@ -64,6 +55,15 @@ export function DayPanel({
         items={ongoing}
         title="진행 중인 북마크"
       />
+      {closed.length > 0 || day < today ? (
+        <PostingSection
+          emptyText="이날 마감된 공고가 없습니다."
+          highlightedPostingId={highlightedPostingId}
+          items={closed}
+          title="마감된 공고"
+          tone="closed"
+        />
+      ) : null}
     </div>
   );
 }

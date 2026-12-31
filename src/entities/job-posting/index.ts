@@ -7,8 +7,8 @@ export {
   type EmploymentType,
   type JobPosting,
   type NewJobPostingInput,
-  type OpenPostingKind,
-  type OpenPostings
+  type PostingListKind,
+  type PostingListPage
 } from "./model";
 export {
   SOON_DAYS,
@@ -16,7 +16,7 @@ export {
   insertJobPosting,
   listCalendarPostings,
   listJobPostings,
-  listOpenPostings
+  listPostingsByKind
 } from "./api";
 export type { ListJobPostingsOptions, ListJobPostingsResult } from "./api";
 export { getDdayBadge, type DdayBadge } from "./d-day";

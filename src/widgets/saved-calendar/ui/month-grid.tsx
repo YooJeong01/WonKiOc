@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Bookmark } from "lucide-react";
 
 import { css } from "../../../../styled-system/css";
 
@@ -268,17 +268,17 @@ function EntryButton({
       >
         {name}
       </span>
-      <Star
+      <Bookmark
         aria-hidden="true"
         className={css({ flexShrink: 0, h: "14px", w: "14px" })}
-        fill="currentColor"
-        strokeWidth={0}
+        fill={entry.saved ? "currentColor" : "none"}
+        strokeWidth={2}
         style={{
           color: !entry.saved
             ? "var(--colors-border-strong)"
             : entry.isClosed
               ? "var(--colors-text-faint)"
-              : "#F5B301"
+              : "#2F7DE1"
         }}
       />
     </button>

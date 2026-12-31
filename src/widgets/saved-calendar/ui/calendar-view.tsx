@@ -7,8 +7,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   getSoonLimit,
   type CalendarPosting,
-  type OpenPostingKind,
-  type OpenPostings
+  type PostingListKind,
+  type PostingListPage
 } from "@/entities/job-posting";
 import type { SavedPostingWithDetail } from "@/entities/saved-posting";
 import { Button } from "@/shared/ui/button";
@@ -19,20 +19,21 @@ import { getMonthGrid, shiftMonth } from "../lib/calendar-days";
 import { groupEntriesByDay } from "../lib/day-entries";
 import { DayPanel } from "./day-panel";
 import { MonthGrid } from "./month-grid";
-import { OpenPostingsPanel } from "./open-postings-panel";
+import { PostingListPanel } from "./posting-list-panel";
 
 const PANEL_TABS = [
   { value: "day", label: "전체" },
-  { value: "ongoing", label: "진행 중" },
   { value: "soon", label: "곧 마감" },
-  { value: "always", label: "상시" }
+  { value: "ongoing", label: "진행 중" },
+  { value: "always", label: "상시" },
+  { value: "closed", label: "마감됨" }
 ] as const;
 
 type CalendarViewProps = {
   month: string;
   /** 서버가 화면을 만든 시각. 마감이 지났는지 서버와 브라우저가 같은 기준으로 판단한다. */
   now: string;
-  openPostings: Record<OpenPostingKind, OpenPostings>;
+  postingLists: Record<PostingListKind, PostingListPage>;
   postings: CalendarPosting[];
   savedPostings: SavedPostingWithDetail[];
   today: string;
@@ -43,7 +44,7 @@ type Selection = { day: string; postingId: string | null };
 export function CalendarView({
   month,
   now,
-  openPostings,
+  postingLists,
   postings,
   savedPostings,
   today
@@ -55,7 +56,7 @@ export function CalendarView({
     day: today,
     postingId: null
   });
-  const [panelTab, setPanelTab] = useState<OpenPostingKind | "day">("day");
+  const [panelTab, setPanelTab] = useState<PostingListKind | "day">("day");
   const panelRef = useRef<HTMLDivElement>(null);
 
   const days = useMemo(() => getMonthGrid(month), [month]);
@@ -226,13 +227,14 @@ export function CalendarView({
           {PANEL_TABS.map(({ label, value }) => (
             <Button
               aria-pressed={panelTab === value}
-              className={css({ flex: 1 })}
+              className={css({ flex: "1 1 auto" })}
               key={value}
               onClick={() => {
                 setPanelTab(value);
                 panelRef.current?.scrollTo({ top: 0 });
               }}
               size="sm"
+              style={{ paddingInline: "4px" }}
               type="button"
               variant={panelTab === value ? "secondary" : "ghost"}
             >
@@ -250,11 +252,11 @@ export function CalendarView({
             today={today}
           />
         ) : (
-          <OpenPostingsPanel
+          <PostingListPanel
             initial={
               savedOnly
-                ? pickOpenSaved(savedPostings, panelTab)
-                : openPostings[panelTab]
+                ? pickSaved(savedPostings, panelTab, now)
+                : postingLists[panelTab]
             }
             key={`${panelTab}-${savedOnly}`}
             kind={panelTab}
@@ -267,20 +269,24 @@ export function CalendarView({
 }
 
 /** "북마크만"일 때는 이미 받아둔 북마크에서 고른다. */
-function pickOpenSaved(
+function pickSaved(
   savedPostings: SavedPostingWithDetail[],
-  kind: OpenPostingKind
-): OpenPostings {
-  const now = Date.now();
-  const latest = kind === "soon" ? getSoonLimit(now).getTime() : Infinity;
+  kind: PostingListKind,
+  nowIso: string
+): PostingListPage {
+  const now = new Date(nowIso).getTime();
+  const soonLimit = getSoonLimit(now).getTime();
   const postings = savedPostings
     .map((saved) => saved.posting)
     .filter(({ deadline }) => {
-      if (kind === "always" || !deadline) return kind === "always" && !deadline;
+      if (!deadline) return kind === "always";
       const time = new Date(deadline).getTime();
-      return now <= time && time <= latest;
+      if (kind === "closed") return time < now;
+      if (kind === "soon") return now <= time && time <= soonLimit;
+      return kind === "ongoing" && now <= time;
     })
     .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
 
+  if (kind === "closed") postings.reverse();
   return { postings, total: postings.length };
 }

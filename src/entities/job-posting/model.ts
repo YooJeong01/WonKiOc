@@ -32,9 +32,9 @@ export type CalendarPosting = Pick<
   "id" | "companyNameRaw" | "role" | "postedAt" | "deadline" | "url"
 >;
 
-export type OpenPostingKind = "always" | "ongoing" | "soon";
+export type PostingListKind = "always" | "closed" | "ongoing" | "soon";
 
-export type OpenPostings = { postings: CalendarPosting[]; total: number };
+export type PostingListPage = { postings: CalendarPosting[]; total: number };
 
 export type NewJobPostingInput = {
   companyNameRaw?: string;
