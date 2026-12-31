@@ -1,13 +1,9 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { getUser } from "@/entities/session";
 import { Button } from "@/shared/ui/button";
 
-export async function HeroView() {
-  const user = await getUser();
-  const dashboardHref = user ? "/dashboard" : "/login";
-
+export function HeroView() {
   return (
     <main className="min-h-screen bg-background">
       <section className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-16">
@@ -24,16 +20,11 @@ export async function HeroView() {
           </p>
           <div className="mt-8 flex flex-wrap gap-2">
             <Button asChild>
-              <Link href={dashboardHref}>
-                대시보드
+              <Link href="/login">
+                로그인
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </Button>
-            {user ? (
-              <Button asChild variant="secondary">
-                <Link href="/dashboard/analyses">기업분석 목록</Link>
-              </Button>
-            ) : null}
           </div>
         </div>
       </section>

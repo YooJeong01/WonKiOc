@@ -26,14 +26,14 @@ export async function GET(request: NextRequest) {
     });
 
     if (!error) {
-      return NextResponse.redirect(new URL("/dashboard", requestUrl));
+      return NextResponse.redirect(new URL("/dashboard/calendar", requestUrl));
     }
   }
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL("/dashboard", requestUrl));
+      return NextResponse.redirect(new URL("/dashboard/calendar", requestUrl));
     }
   }
 

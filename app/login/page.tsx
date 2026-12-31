@@ -12,7 +12,7 @@ type LoginPageProps = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const user = await getUser();
   if (user) {
-    redirect("/dashboard");
+    redirect("/dashboard/calendar");
   }
 
   const params = await searchParams;
@@ -45,7 +45,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             매직링크로 시작
           </h1>
           <p className={css({ color: "textMuted", mt: 3, textStyle: "sm" })}>
-            가입된 이메일로 받은 링크를 열면 대시보드에 접속합니다.
+            가입된 이메일로 받은 링크를 열면 채용 캘린더로 이동합니다.
           </p>
           <div className={css({ mt: 6 })}>
             <LoginForm

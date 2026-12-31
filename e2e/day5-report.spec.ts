@@ -63,12 +63,12 @@ test("1. 로그인 fixture로 대시보드 진입", async ({ page }) => {
     "로그인 fixture",
     "매직링크 메일 대기 없이 인증 세션을 만든다.",
     "`SCRAPE_OWNER_USER_ID` 사용자가 Supabase에 존재해야 한다.",
-    "`generateLink` token_hash로 `/auth/confirm`에 진입 후 `/dashboard` 확인",
-    "대시보드 제목이 표시된다.",
+    "`generateLink` token_hash로 `/auth/confirm`에 진입 후 `/dashboard/calendar` 확인",
+    "채용 캘린더 제목이 표시된다.",
     async () => {
       await login(page);
-      await expect(page.getByRole("heading", { name: "공고 대시보드" })).toBeVisible();
-      return "대시보드 진입 확인";
+      await expect(page.getByRole("heading", { name: "채용 캘린더" })).toBeVisible();
+      return "캘린더 진입 확인";
     }
   );
 });
