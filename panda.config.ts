@@ -105,6 +105,8 @@ export default defineConfig({
           primaryText: { value: { base: "{colors.white}", _dark: "{colors.black}" } },
           activeBg: { value: { base: "{colors.gray150}", _dark: "{colors.gray875}" } },
           activeText: { value: { base: "{colors.black}", _dark: "{colors.white}" } },
+          // 북마크와 고른 날짜를 알아보게 하는 진한 노란색
+          highlight: { value: { base: "#E5A000", _dark: "#F5B82E" } },
           link: { value: { base: "{colors.blue600}", _dark: "{colors.blue400}" } },
           tagGray: {
             bg: { value: { base: "{colors.tagGrayBgLight}", _dark: "{colors.tagGrayBgDark}" } },

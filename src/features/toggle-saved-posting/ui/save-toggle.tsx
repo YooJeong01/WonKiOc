@@ -64,7 +64,7 @@ export function SaveToggle({
             className={css({ h: 5, w: 5 })}
             fill={isSaved ? "currentColor" : "none"}
             strokeWidth={2}
-            style={{ color: isSaved ? "#2F7DE1" : "var(--colors-border-strong)" }}
+            style={{ color: isSaved ? "var(--colors-highlight)" : "var(--colors-border-strong)" }}
           />
         ) : isPending ? (
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />

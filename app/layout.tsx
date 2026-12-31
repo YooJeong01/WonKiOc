@@ -4,7 +4,7 @@ import "pretendard/dist/web/variable/pretendardvariable.css";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "myClaude",
+  title: "WonKiOc",
   description: "Company research workflow scaffold"
 };
 

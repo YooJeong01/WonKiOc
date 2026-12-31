@@ -98,7 +98,9 @@ function DayCell({
         "&:not(:nth-child(7n + 1))": { borderLeftWidth: "1px" }
       })}
       style={{
-        background: isSelected ? "var(--colors-active-bg)" : undefined
+        boxShadow: isSelected
+          ? "inset 0 0 0 2px var(--colors-highlight)"
+          : undefined
       }}
     >
       {/* 칸 전체를 누를 수 있게 날짜 버튼을 칸 크기로 깐다. */}
@@ -278,7 +280,7 @@ function EntryButton({
             ? "var(--colors-border-strong)"
             : entry.isClosed
               ? "var(--colors-text-faint)"
-              : "#2F7DE1"
+              : "var(--colors-highlight)"
         }}
       />
     </button>
