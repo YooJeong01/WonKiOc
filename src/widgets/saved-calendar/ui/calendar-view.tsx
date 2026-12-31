@@ -15,6 +15,7 @@ import { css } from "../../../../styled-system/css";
 
 import {
   getEventsOnDate,
+  splitByDeadline,
   toSavedCalendarEvents,
   type SavedCalendarEvent
 } from "../lib/to-events";
@@ -30,7 +31,9 @@ const localizer = dateFnsLocalizer({
 
 const messages = { showMore: (total: number) => `+${total}개` };
 
-type Selection = { title: string | null; events: SavedCalendarEvent[] };
+type Selection =
+  | { kind: "event"; event: SavedCalendarEvent }
+  | { kind: "date"; date: Date };
 
 type CalendarViewProps = {
   savedPostings: SavedPostingWithDetail[];
@@ -50,13 +53,7 @@ export function CalendarView({ savedPostings }: CalendarViewProps) {
     }
   }, [selected]);
 
-  const selectDate = (date: Date) => {
-    const dayEvents = getEventsOnDate(events, date);
-    setSelected({
-      title: `${format(date, "M월 d일 (EEE)", { locale: ko })} · ${dayEvents.length}건`,
-      events: dayEvents
-    });
-  };
+  const selectDate = (date: Date) => setSelected({ kind: "date", date });
 
   return (
     <div
@@ -77,7 +74,7 @@ export function CalendarView({ savedPostings }: CalendarViewProps) {
           messages={messages}
           components={{ event: DotEvent }}
           onSelectEvent={(event: SavedCalendarEvent) =>
-            setSelected({ title: null, events: [event] })
+            setSelected({ kind: "event", event })
           }
           onSelectSlot={({ start }) => selectDate(start)}
           onShowMore={(_events, date) => selectDate(date)}
@@ -90,18 +87,90 @@ export function CalendarView({ savedPostings }: CalendarViewProps) {
       {selected ? (
         <div
           aria-live="polite"
-          className={css({ display: "grid", gap: 3 })}
           ref={panelRef}
         >
-          {selected.title ? (
-            <h2 className={css({ textStyle: "lg" })}>{selected.title}</h2>
-          ) : null}
-          {selected.events.map((event) => (
-            <SelectedPostingPanel event={event} key={event.resource.id} />
-          ))}
+          {selected.kind === "date" ? (
+            <DayPostings date={selected.date} events={events} />
+          ) : (
+            <SelectedPostingPanel event={selected.event} />
+          )}
         </div>
       ) : null}
     </div>
+  );
+}
+
+function DayPostings({
+  date,
+  events
+}: {
+  date: Date;
+  events: SavedCalendarEvent[];
+}) {
+  const { closing, ongoing } = splitByDeadline(
+    getEventsOnDate(events, date),
+    date
+  );
+
+  return (
+    <div className={css({ display: "grid", gap: 6 })}>
+      <h2 className={css({ textStyle: "lg" })}>
+        {format(date, "M월 d일 (EEE)", { locale: ko })}
+      </h2>
+      <PostingSection
+        closing
+        emptyText="이날 마감하는 공고가 없습니다."
+        events={closing}
+        title="마감 공고"
+      />
+      <PostingSection
+        emptyText="진행 중인 공고가 없습니다."
+        events={ongoing}
+        title="진행 중인 공고"
+      />
+    </div>
+  );
+}
+
+function PostingSection({
+  closing = false,
+  emptyText,
+  events,
+  title
+}: {
+  closing?: boolean;
+  emptyText: string;
+  events: SavedCalendarEvent[];
+  title: string;
+}) {
+  return (
+    <section className={css({ display: "grid", gap: 3 })}>
+      <h3
+        className={css({
+          alignItems: "center",
+          display: "flex",
+          fontWeight: 700,
+          gap: 2,
+          textStyle: "md"
+        })}
+      >
+        {title}
+        <Tag variant={closing ? "red" : "gray"}>{events.length}건</Tag>
+      </h3>
+      {events.length > 0 ? (
+        events.map((event) => (
+          <SelectedPostingPanel
+            closing={closing}
+            event={event}
+            key={event.resource.id}
+          />
+        ))
+      ) : (
+        <p className={css({ color: "textMuted", textStyle: "sm" })}>
+          {emptyText}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -121,7 +190,13 @@ function DotEvent({ event }: { event: SavedCalendarEvent; title?: string }) {
   );
 }
 
-function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
+function SelectedPostingPanel({
+  closing = false,
+  event
+}: {
+  closing?: boolean;
+  event: SavedCalendarEvent;
+}) {
   const posting = event.resource.posting;
 
   return (
@@ -139,12 +214,12 @@ function SelectedPostingPanel({ event }: { event: SavedCalendarEvent }) {
           <p className={css({ color: "textMuted", textStyle: "sm" })}>
             {posting.companyNameRaw ?? "회사명 미입력"}
           </p>
-          <h3 className={css({ mt: 1, textStyle: "lg" })}>
+          <h4 className={css({ mt: 1, textStyle: "lg" })}>
             {posting.role}
-          </h3>
+          </h4>
           <Tag
             className={css({ fontWeight: 700, mt: 2 })}
-            variant={posting.deadline ? "yellow" : "gray"}
+            variant={closing ? "red" : posting.deadline ? "yellow" : "gray"}
           >
             {formatDeadline(posting.deadline)}
           </Tag>

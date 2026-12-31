@@ -40,6 +40,21 @@ export function getEventsOnDate(
     .sort((a, b) => a.end.getTime() - b.end.getTime());
 }
 
+/** 그날 마감하는 공고와 아직 진행 중인 공고로 나눈다. 마감일이 없으면 진행 중이다. */
+export function splitByDeadline(
+  events: SavedCalendarEvent[],
+  date: Date
+): { closing: SavedCalendarEvent[]; ongoing: SavedCalendarEvent[] } {
+  const day = startOfDay(date).getTime();
+  const isClosing = (event: SavedCalendarEvent) =>
+    Boolean(event.resource.posting.deadline) && event.end.getTime() === day;
+
+  return {
+    closing: events.filter(isClosing),
+    ongoing: events.filter((event) => !isClosing(event))
+  };
+}
+
 function parseDate(value: string | null): Date {
   if (!value) {
     return startOfDay(new Date());
