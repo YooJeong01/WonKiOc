@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { listCalendarPostings } from "@/entities/job-posting";
+import { listAlwaysOpenPostings, listCalendarPostings } from "@/entities/job-posting";
 import { listSavedPostingsWithDetail } from "@/entities/saved-posting";
 import { getUser } from "@/entities/session";
 import { createSupabaseServerClient } from "@/shared/api-server";
@@ -28,8 +28,9 @@ export default async function DashboardCalendarPage({
     ? requestedMonth
     : today.slice(0, 7);
   const days = getMonthGrid(month);
-  const [postings, savedPostings] = await Promise.all([
+  const [postings, alwaysOpen, savedPostings] = await Promise.all([
     listCalendarPostings(supabase, { from: days[0], to: days[days.length - 1] }),
+    listAlwaysOpenPostings(supabase, { offset: 0, limit: 20 }),
     listSavedPostingsWithDetail(supabase)
   ]);
 
@@ -70,6 +71,7 @@ export default async function DashboardCalendarPage({
         </header>
 
         <CalendarView
+          alwaysOpen={alwaysOpen}
           month={month}
           postings={postings}
           savedPostings={savedPostings}

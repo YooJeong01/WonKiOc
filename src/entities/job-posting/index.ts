@@ -10,6 +10,7 @@ export {
 } from "./model";
 export {
   insertJobPosting,
+  listAlwaysOpenPostings,
   listCalendarPostings,
   listJobPostings
 } from "./api";

@@ -154,7 +154,48 @@ export async function listJobPostings(
 /** Supabase가 한 번에 돌려주는 최대 행 수. */
 const PAGE_SIZE = 1000;
 
-/** 기간(한국 날짜, 양 끝 포함) 안에 시작하거나 마감하는 공고. RLS가 본인 공고만 노출한다. */
+const CALENDAR_COLUMNS = "id, company_name_raw, role, posted_at, deadline, url";
+
+function mapCalendarRow(
+  row: Pick<
+    JobPostingRow,
+    "id" | "company_name_raw" | "role" | "posted_at" | "deadline" | "url"
+  >
+): CalendarPosting {
+  return {
+    id: row.id,
+    companyNameRaw: row.company_name_raw,
+    role: row.role,
+    postedAt: row.posted_at,
+    deadline: row.deadline,
+    url: row.url
+  };
+}
+
+/** 마감일이 없는 상시 공고. 최근에 등록된 순. RLS가 본인 공고만 노출한다. */
+export async function listAlwaysOpenPostings(
+  supabase: SupabaseClient<Database>,
+  { offset, limit }: { offset: number; limit: number }
+): Promise<{ postings: CalendarPosting[]; total: number }> {
+  const { data, error, count } = await supabase
+    .from("job_postings")
+    .select(CALENDAR_COLUMNS, { count: "exact" })
+    .is("deadline", null)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (error) {
+    throw error;
+  }
+
+  return { postings: data.map(mapCalendarRow), total: count ?? data.length };
+}
+
+/**
+ * 기간(한국 날짜, 양 끝 포함) 안에 시작하거나 마감하는 공고.
+ * 마감일이 없는 상시 공고는 뺀다. RLS가 본인 공고만 노출한다.
+ */
 export async function listCalendarPostings(
   supabase: SupabaseClient<Database>,
   { from, to }: { from: string; to: string }
@@ -166,7 +207,8 @@ export async function listCalendarPostings(
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const { data, error } = await supabase
       .from("job_postings")
-      .select("id, company_name_raw, role, posted_at, deadline, url")
+      .select(CALENDAR_COLUMNS)
+      .not("deadline", "is", null)
       .or(
         `and(posted_at.gte.${from},posted_at.lte.${to}),and(deadline.gte.${deadlineFrom},deadline.lte.${deadlineTo})`
       )
@@ -177,16 +219,7 @@ export async function listCalendarPostings(
       throw error;
     }
 
-    postings.push(
-      ...data.map((row) => ({
-        id: row.id,
-        companyNameRaw: row.company_name_raw,
-        role: row.role,
-        postedAt: row.posted_at,
-        deadline: row.deadline,
-        url: row.url
-      }))
-    );
+    postings.push(...data.map(mapCalendarRow));
 
     if (data.length < PAGE_SIZE) {
       return postings;
