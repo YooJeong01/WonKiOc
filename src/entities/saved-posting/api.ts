@@ -15,7 +15,8 @@ function mapSaved(row: SavedPostingRow): SavedPosting {
     id: row.id,
     userId: row.user_id,
     jobPostingId: row.job_posting_id,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    memo: row.memo ?? null
   };
 }
 
@@ -98,6 +99,24 @@ export async function removeSaved(
     .from("saved_postings")
     .delete()
     .eq("job_posting_id", jobPostingId);
+
+  if (error) {
+    throw error;
+  }
+}
+
+/** 본인 행이 아니거나 북마크가 지워졌으면 single()이 오류를 던진다. */
+export async function updateSavedMemo(
+  supabase: SupabaseClient<Database>,
+  savedPostingId: string,
+  memo: string | null
+): Promise<void> {
+  const { error } = await supabase
+    .from("saved_postings")
+    .update({ memo })
+    .eq("id", savedPostingId)
+    .select("id")
+    .single();
 
   if (error) {
     throw error;

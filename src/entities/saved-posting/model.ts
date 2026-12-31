@@ -3,7 +3,11 @@ export type SavedPosting = {
   userId: string;
   jobPostingId: string;
   createdAt: string;
+  memo: string | null;
 };
+
+/** DB의 saved_postings.memo check 제약과 같은 값. */
+export const SAVED_MEMO_MAX_LENGTH = 1000;
 
 export type SavedPostingJobPosting = {
   id: string;
