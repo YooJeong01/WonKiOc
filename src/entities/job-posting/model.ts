@@ -26,6 +26,16 @@ export type JobPosting = {
   createdAt: string;
 };
 
+/** 캘린더에 필요한 필드만. 한 달에 수백 건이라 본문은 싣지 않는다. */
+export type CalendarPosting = Pick<
+  JobPosting,
+  "id" | "companyNameRaw" | "role" | "postedAt" | "deadline" | "url"
+>;
+
+export type PostingListKind = "always" | "closed" | "ongoing" | "soon";
+
+export type PostingListPage = { postings: CalendarPosting[]; total: number };
+
 export type NewJobPostingInput = {
   companyNameRaw?: string;
   role: string;

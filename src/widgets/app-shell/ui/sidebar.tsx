@@ -98,7 +98,7 @@ export function AppSidebar({ email, logoutSlot }: AppSidebarProps) {
           })}
           style={{ display: isCollapsed ? "none" : "inline-flex" }}
         >
-          M
+          W
         </div>
         <span
           className={css({
@@ -112,7 +112,7 @@ export function AppSidebar({ email, logoutSlot }: AppSidebarProps) {
           })}
           style={{ display: isCollapsed ? "none" : "inline" }}
         >
-          myClaude
+          WonKiOc
         </span>
         <Button
           aria-label={isCollapsed ? "사이드바 펼치기" : "사이드바 접기"}

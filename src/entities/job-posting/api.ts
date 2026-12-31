@@ -5,10 +5,13 @@ import type { Database } from "@/shared/api";
 import { extractCareerLevel } from "@server/job-postings/career-level";
 import { endOfDayKstToIso } from "@server/job-postings/kst-deadline";
 import type {
+  CalendarPosting,
   CareerLevel,
   EmploymentType,
   JobPosting,
-  NewJobPostingInput
+  NewJobPostingInput,
+  PostingListKind,
+  PostingListPage
 } from "./model";
 
 type JobPostingRow = Database["public"]["Tables"]["job_postings"]["Row"];
@@ -148,6 +151,109 @@ export async function listJobPostings(
     page,
     totalPages: Math.ceil(total / limit)
   };
+}
+
+/** Supabase가 한 번에 돌려주는 최대 행 수. */
+const PAGE_SIZE = 1000;
+
+const CALENDAR_COLUMNS = "id, company_name_raw, role, posted_at, deadline, url";
+
+function mapCalendarRow(
+  row: Pick<
+    JobPostingRow,
+    "id" | "company_name_raw" | "role" | "posted_at" | "deadline" | "url"
+  >
+): CalendarPosting {
+  return {
+    id: row.id,
+    companyNameRaw: row.company_name_raw,
+    role: row.role,
+    postedAt: row.posted_at,
+    deadline: row.deadline,
+    url: row.url
+  };
+}
+
+/** 이 일수 안에 마감하면 "곧 마감"으로 본다. */
+export const SOON_DAYS = 7;
+
+/**
+ * 분류별 공고 한 페이지. RLS가 본인 공고만 노출한다.
+ * - ongoing: 마감일이 남은 공고, 마감이 가까운 순
+ * - soon: 그중 SOON_DAYS일 안에 마감하는 공고
+ * - always: 마감일이 없는 상시 공고, 최근에 등록된 순
+ * - closed: 마감이 지난 공고, 최근에 마감된 순
+ */
+export async function listPostingsByKind(
+  supabase: SupabaseClient<Database>,
+  { kind, limit, offset }: { kind: PostingListKind; limit: number; offset: number }
+): Promise<PostingListPage> {
+  let query = supabase
+    .from("job_postings")
+    .select(CALENDAR_COLUMNS, { count: "exact" });
+
+  const now = Date.now();
+  if (kind === "always") {
+    query = query.is("deadline", null).order("created_at", { ascending: false });
+  } else if (kind === "closed") {
+    query = query
+      .lt("deadline", new Date(now).toISOString())
+      .order("deadline", { ascending: false });
+  } else {
+    query = query.gte("deadline", new Date(now).toISOString()).order("deadline");
+    if (kind === "soon") {
+      query = query.lte("deadline", getSoonLimit(now).toISOString());
+    }
+  }
+
+  const { data, error, count } = await query
+    .order("id")
+    .range(offset, offset + limit - 1);
+
+  if (error) {
+    throw error;
+  }
+
+  return { postings: data.map(mapCalendarRow), total: count ?? data.length };
+}
+
+export function getSoonLimit(now: number): Date {
+  return new Date(now + SOON_DAYS * 86_400_000);
+}
+
+/**
+ * 기간(한국 날짜, 양 끝 포함) 안에 시작하거나 마감하는 공고.
+ * 마감일이 없는 상시 공고는 뺀다. RLS가 본인 공고만 노출한다.
+ */
+export async function listCalendarPostings(
+  supabase: SupabaseClient<Database>,
+  { from, to }: { from: string; to: string }
+): Promise<CalendarPosting[]> {
+  const deadlineFrom = new Date(`${from}T00:00:00+09:00`).toISOString();
+  const deadlineTo = endOfDayKstToIso(to);
+  const postings: CalendarPosting[] = [];
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("job_postings")
+      .select(CALENDAR_COLUMNS)
+      .not("deadline", "is", null)
+      .or(
+        `and(posted_at.gte.${from},posted_at.lte.${to}),and(deadline.gte.${deadlineFrom},deadline.lte.${deadlineTo})`
+      )
+      .order("id")
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (error) {
+      throw error;
+    }
+
+    postings.push(...data.map(mapCalendarRow));
+
+    if (data.length < PAGE_SIZE) {
+      return postings;
+    }
+  }
 }
 
 function escapeLike(value: string): string {
