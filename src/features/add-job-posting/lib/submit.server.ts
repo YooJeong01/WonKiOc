@@ -36,7 +36,21 @@ export async function submitJobPosting(
       return { success: false, error: error.message };
     }
 
+    if (isDuplicateError(error)) {
+      return { success: false, error: "이미 저장된 공고입니다." };
+    }
+
     console.error("[submitJobPosting]", error);
     return { success: false, error: "공고 저장 중 오류가 발생했습니다." };
   }
+}
+
+/** Postgres unique_violation */
+function isDuplicateError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "23505"
+  );
 }

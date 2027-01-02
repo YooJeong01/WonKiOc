@@ -2,12 +2,14 @@
  * 수집된 공고를 Supabase에 삽입하는 로직.
  *
  * sync-dart-corp-codes.ts와 동일한 배치 처리 패턴.
- * upsert + ignoreDuplicates 로 중복 실행을 안전하게 처리한다.
+ * 같은 링크의 공고가 이미 있으면 새로 넣지 않고 마감일만 최신으로 맞춘다.
+ * 사이트가 달라도 같은 공고는 upsert + ignoreDuplicates 로 거른다.
  */
 import { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../supabase/types';
 import { extractCareerLevel } from './career-level';
 import { endOfDayKstToIso } from './kst-deadline';
+import { getPostingKey } from './posting-key';
 import type { CollectedJobPosting, InsertResult, JobPostingSource } from './types';
 
 const BATCH_SIZE = 100;
@@ -27,9 +29,20 @@ export async function insertCollectedJobPostings(
     console.warn(`  ⚠ url/rawText 둘 다 없는 공고 ${postings.length - validated.length}건 스킵`);
   }
 
+  // 검색어가 여러 개면 같은 공고가 여러 번 잡힌다.
+  const seenKeys = new Set<string>();
+  const unique = validated.filter((p) => {
+    const key = getPostingKey(p.url, source);
+    if (!key) return true;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return true;
+  });
+  skipped += validated.length - unique.length;
+
   // 배치 처리
-  for (let i = 0; i < validated.length; i += BATCH_SIZE) {
-    const batch = validated.slice(i, i + BATCH_SIZE).map((p) => {
+  for (let i = 0; i < unique.length; i += BATCH_SIZE) {
+    const batch = unique.slice(i, i + BATCH_SIZE).map((p) => {
       // 날짜 파싱: 유효하지 않은 형식은 null로 처리
       const parseDate = (dateStr?: string | Date): string | null => {
         if (!dateStr) return null;
@@ -77,9 +90,16 @@ export async function insertCollectedJobPostings(
       };
     });
 
+    const newRows = await skipKnownPostings(admin, userId, batch);
+    if (newRows.length === 0) {
+      skipped += batch.length;
+      console.log(`  ✓ 배치 ${Math.floor(i / BATCH_SIZE) + 1}: 0 삽입, ${batch.length} 중복 스킵`);
+      continue;
+    }
+
     const { error, data } = await admin
       .from('job_postings')
-      .upsert(batch, {
+      .upsert(newRows, {
         onConflict: 'user_id,company_key,role_norm,employment_type,posted_at',
         ignoreDuplicates: true
       })
@@ -100,4 +120,56 @@ export async function insertCollectedJobPostings(
   }
 
   return { inserted, skipped };
+}
+
+type NewPostingRow = Database['public']['Tables']['job_postings']['Insert'] & {
+  source: string;
+};
+
+/**
+ * 같은 링크로 이미 저장된 공고를 빼고 돌려준다.
+ * 이미 있는 공고는 마감일이 바뀌었으면 그것만 고친다. 직접 입력한 공고는 건드리지 않는다.
+ */
+async function skipKnownPostings<Row extends NewPostingRow>(
+  admin: SupabaseClient<Database>,
+  userId: string,
+  rows: Row[]
+): Promise<Row[]> {
+  const keys = rows
+    .map((row) => getPostingKey(row.url, row.source))
+    .filter((key) => key !== null);
+  if (keys.length === 0) return rows;
+
+  const { data, error } = await admin
+    .from('job_postings')
+    .select('id, posting_key, deadline, source')
+    .eq('user_id', userId)
+    .in('posting_key', keys);
+  if (error) throw error;
+
+  const knownByKey = new Map(data.map((known) => [known.posting_key, known]));
+  const newRows: Row[] = [];
+
+  for (const row of rows) {
+    const key = getPostingKey(row.url, row.source);
+    const known = key ? knownByKey.get(key) : undefined;
+    if (!known) {
+      newRows.push(row);
+      continue;
+    }
+
+    const isDeadlineChanged =
+      Boolean(row.deadline) &&
+      (!known.deadline ||
+        new Date(row.deadline!).getTime() !== new Date(known.deadline).getTime());
+    if (known.source === 'manual' || !isDeadlineChanged) continue;
+
+    const { error: updateError } = await admin
+      .from('job_postings')
+      .update({ deadline: row.deadline })
+      .eq('id', known.id);
+    if (updateError) throw updateError;
+  }
+
+  return newRows;
 }

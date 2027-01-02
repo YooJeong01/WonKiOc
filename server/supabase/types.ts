@@ -91,6 +91,7 @@ export interface Database {
           role_norm: string;
           employment_type: string;
           career_level: string | null;
+          posting_key: string | null;
           posted_at: string | null;
           deadline: string | null;
           source: string;
