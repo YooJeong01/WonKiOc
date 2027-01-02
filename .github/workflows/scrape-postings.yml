@@ -2,8 +2,8 @@ name: Collect job postings via scraping
 
 on:
   schedule:
-    # 08:00 KST (00:00 UTC) 및 20:00 KST (12:00 UTC)
-    - cron: '0 0,12 * * *'
+    # 한국 시간 11:17, 23:17. GitHub 예약 실행은 정각에 몰려 몇 시간씩 밀리므로 정각을 피한다.
+    - cron: '17 2,14 * * *'
   workflow_dispatch: {}
 
 concurrency:
@@ -13,7 +13,8 @@ concurrency:
 jobs:
   scrape-saramin:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 접속이 안 되면 3분·5분 쉬었다 이어 받는다.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
