@@ -8,7 +8,7 @@
  *   pnpm exec tsx --env-file=.env.local server/jobs/scrape-saramin.ts
  */
 import { createAdminClient } from '../supabase/admin';
-import { fetchSaraminListings } from '../scraping/saramin/client';
+import { collectSaraminListings } from '../scraping/saramin/client';
 import { insertCollectedJobPostings } from '../job-postings/persist';
 
 async function main(): Promise<void> {
@@ -23,21 +23,24 @@ async function main(): Promise<void> {
   const admin = createAdminClient();
   console.log('  ✓ 연결됨\n');
 
-  console.log('2️⃣  공고 검색');
-  const postings = await fetchSaraminListings();
-  console.log(`  총 ${postings.length}건 수집됨\n`);
+  console.log('2️⃣  공고 검색·저장');
+  let inserted = 0;
+  let skipped = 0;
+  const { collected, failedPages } = await collectSaraminListings(async (postings) => {
+    const result = await insertCollectedJobPostings(admin, userId, postings, 'scrape_saramin');
+    inserted += result.inserted;
+    skipped += result.skipped;
+  });
 
-  if (postings.length === 0) {
-    console.log('⚠️  검색된 공고가 없음. 종료.');
-    return;
-  }
-
-  console.log('3️⃣  DB에 저장');
-  const { inserted, skipped } = await insertCollectedJobPostings(admin, userId, postings, 'scrape_saramin');
-
-  console.log(`\n✅ 완료`);
+  console.log(`\n  총 ${collected}건 수집됨`);
   console.log(`  삽입: ${inserted}건`);
   console.log(`  중복 스킵: ${skipped}건`);
+
+  if (failedPages > 0) {
+    // 모은 공고는 이미 저장됐다. GitHub Actions 화면에서 빠진 회차를 알아볼 수 있게 실패로 남긴다.
+    throw new Error(`사람인 ${failedPages}페이지를 끝내 받지 못함`);
+  }
+  console.log('\n✅ 완료');
 }
 
 main().catch((error) => {
